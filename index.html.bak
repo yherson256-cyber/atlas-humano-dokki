@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atlas Anatómico y Fisiológico - Tortora 13ª Edición</title>
+  
+  <!-- Taste Skill Typography: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            surface: {
+              950: '#090d16',
+              900: '#0f172a',
+              850: '#15203b',
+              800: '#1e293b',
+              750: '#283548',
+              700: '#334155'
+            },
+            clinical: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              400: '#4ade80',
+              500: '#10b981',
+              600: '#059669',
+              teal: '#0d9488'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+
+    /* ============================================================
+       TASTE SKILL: MEDICAL STUDIO SYSTEM
+       Reference: professional 3D anatomical render (dark studio)
+       - Black studio bg for card renders (like the reference image)
+       - Realistic anatomical palette: muscle=salmon, bone=ivory,
+         viscera=amber, vessels=crimson/blue
+       - Premium inter-element spacing & weight hierarchy
+    ============================================================ */
+
+    /* Header glass */
+    .glass-panel {
+      background: rgba(8, 12, 22, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.2); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.4); }
+
+    /* Flip card */
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+
+    /* Pulse hotspot */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.5); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .hotspot-pulse { animation: pulse-ring 2.6s cubic-bezier(0.4,0,0.6,1) infinite; }
+
+    /* ── STUDIO CARD ─────────────────────────────────────────── */
+    .atlas-card {
+      transition: transform 0.32s cubic-bezier(0.16,1,0.3,1),
+                  box-shadow 0.32s cubic-bezier(0.16,1,0.3,1);
+      position: relative;
+      cursor: pointer;
+    }
+    .atlas-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 32px 56px -10px rgba(0,0,0,0.75),
+                  0 0 0 1px rgba(255,255,255,0.12);
+    }
+    /* top shine bevel */
+    .atlas-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14),
+                  inset 0 -1px 0 rgba(0,0,0,0.3);
+    }
+
+    /* ── CARD RENDER AREA: dark studio bg ─────────────────────── */
+    .card-render {
+      background: radial-gradient(ellipse at 50% 30%,
+        #1a1f2e 0%, #0d1117 60%, #060810 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    /* subtle vignette */
+    .card-render::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center,
+        transparent 50%, rgba(0,0,0,0.5) 100%);
+      pointer-events: none;
+    }
+    /* ground shadow under the anatomy render */
+    .card-render::before {
+      content: '';
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 70%;
+      height: 20px;
+      background: rgba(0,0,0,0.5);
+      filter: blur(14px);
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    /* ── CARD FOOTER: clean black bar like reference ──────────── */
+    .card-footer {
+      background: #0d1117;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 10px 14px 11px;
+    }
+    .card-footer-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f1f5f9;
+      line-height: 1.2;
+    }
+    .card-footer-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #64748b;
+      margin-top: 2px;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── REGION PILL SELECTOR ────────────────────────────────── */
+    .region-bar {
+      background: rgba(10,14,26,0.96);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .region-btn-circle {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.06);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.25s cubic-bezier(0.16,1,0.3,1);
+    }
+    .region-btn-circle:hover {
+      background: rgba(255,255,255,0.14);
+      border-color: rgba(255,255,255,0.3);
+      transform: scale(1.07);
+    }
+    .region-btn-circle.active {
+      background: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.2),
+                  0 8px 24px -4px rgba(255,255,255,0.3);
+      transform: scale(1.1);
+    }
+    .region-btn-label {
+      font-size: 11px; font-weight: 600;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.03em;
+      transition: color 0.2s;
+      text-align: center;
+    }
+    .region-btn-label.active { color: #fff; font-weight: 700; }
+
+    /* ── CARDS GRID BACKGROUND (medium grey like reference) ───── */
+    .cards-stage {
+      background: #5a6070;
+    }
+
+    /* ── NAV TABS ────────────────────────────────────────────── */
+    .nav-tab-active {
+      background: #ffffff; color: #0d1117;
+      font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .nav-tab-inactive {
+      color: rgba(148,163,184,0.85);
+    }
+    .nav-tab-inactive:hover { color: #ffffff; }
+
+    /* ── PLAN BADGE ──────────────────────────────────────────── */
+    .plane-badge {
+      position: absolute; top: 10px; right: 10px; z-index: 10;
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(0,0,0,0.65); color: rgba(255,255,255,0.8);
+      padding: 3px 8px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="h-full bg-[#060810] text-slate-100 flex flex-col font-sans antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- TOP HEADER (Taste Skill: Refined Depth, Subtle Border, Precision Spacing) -->
+  <header class="glass-panel border-b border-slate-700/60 sticky top-0 z-40 px-4 lg:px-6 py-2.5 flex items-center justify-between gap-4">
+    <!-- Left Navigation Icons (Matching reference screenshot) -->
+    <div class="flex items-center gap-3">
+      <button onclick="toggleSidebarMenu()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-all active:scale-95" title="Menú de Navegación">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button onclick="switchView('regional')" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-all active:scale-95" title="Atlas Regional 3D">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+      </button>
+      <div class="relative hidden sm:block w-48 lg:w-64">
+        <div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-500">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+        <input 
+          id="globalSearch" 
+          type="text" 
+          placeholder="Buscar plano, órgano, célula..." 
+          oninput="handleSearch(this.value)"
+          class="w-full bg-slate-950/60 border border-slate-700/60 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400 transition-all"
+        />
+      </div>
+    </div>
+
+    <!-- Center View Switcher Tabs -->
+    <nav class="flex items-center bg-slate-950/80 p-1 rounded-xl border border-slate-800 text-xs font-medium overflow-x-auto">
+      <button id="navRegional" onclick="switchView('regional')" class="px-3 py-1.5 rounded-lg transition-all bg-white text-slate-950 shadow-sm font-bold flex items-center gap-1.5 shrink-0">
+        <span>🏛️ Atlas Regional 3D</span>
+      </button>
+      <button id="navPlanes" onclick="switchView('planes')" class="px-3 py-1.5 rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1.5 shrink-0">
+        <span>📐 Planos & Cortes</span>
+      </button>
+      <button id="navAtlas" onclick="switchView('atlas')" class="px-3 py-1.5 rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1.5 shrink-0">
+        <span>🔬 11 Sistemas Tortora</span>
+      </button>
+      <button id="navHomeo" onclick="switchView('homeostasis')" class="px-3 py-1.5 rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1.5 shrink-0">
+        <span>⚖️ Homeostasis</span>
+      </button>
+      <button id="navQuiz" onclick="switchView('quiz')" class="px-3 py-1.5 rounded-lg transition-all text-slate-400 hover:text-white flex items-center gap-1.5 shrink-0">
+        <span>📝 Quiz & Casos</span>
+      </button>
+    </nav>
+
+    <!-- Right: Reference & Edition badge -->
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Tortora 13ª Ed.</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- VIEW 1: ATLAS REGIONAL 3D (REPLICA EXACTA DE LA IMAGEN DE REFERENCIA)    -->
+  <!-- ========================================================================= -->
+  <section id="viewRegional" class="flex-1 flex flex-col cards-stage overflow-hidden">
+    <!-- REGION SELECTOR -->
+    <div class="region-bar px-4 py-4 shadow-xl">
+      <div class="max-w-4xl mx-auto flex items-center justify-around gap-2">
+
+        <button onclick="selectRegion('cabeza')" id="btnRegion_cabeza" class="flex flex-col items-center gap-2 group">
+          <div class="region-btn-circle" id="circleRegion_cabeza">
+            <svg class="w-7 h-7 text-slate-300 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2a5 5 0 00-5 5v3a5 5 0 0010 0V7a5 5 0 00-5-5zM6 19a6 6 0 0112 0v2H6v-2z"/>
+            </svg>
+          </div>
+          <span class="region-btn-label" id="labelRegion_cabeza">Cabeza</span>
+        </button>
+
+        <button onclick="selectRegion('tronco')" id="btnRegion_tronco" class="flex flex-col items-center gap-2 group">
+          <div class="region-btn-circle active" id="circleRegion_tronco">
+            <svg class="w-7 h-7 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2c-1.5 0-2.8 1-3.2 2.5L6.5 7.8C6.2 8.5 6 9.2 6 10v6c0 1.1.9 2 2 2h1l.5 3h5l.5-3h1c1.1 0 2-.9 2-2v-6c0-.8-.2-1.5-.5-2.2L15.2 4.5C14.8 3 13.5 2 12 2z"/>
+            </svg>
+          </div>
+          <span class="region-btn-label active" id="labelRegion_tronco">Tronco</span>
+        </button>
+
+        <button onclick="selectRegion('miembro_superior')" id="btnRegion_miembro_superior" class="flex flex-col items-center gap-2 group">
+          <div class="region-btn-circle" id="circleRegion_miembro_superior">
+            <svg class="w-7 h-7 text-slate-300 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M4 3c-.6 0-1 .4-1 1v7c0 .6.4 1 1 1h2v8c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-8h1c.6 0 1-.4 1-1V4c0-.6-.4-1-1-1H4zm12 0c-.6 0-1 .4-1 1v7c0 .6.4 1 1 1h1v8c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-8h2c.6 0 1-.4 1-1V4c0-.6-.4-1-1-1h-6z"/>
+            </svg>
+          </div>
+          <span class="region-btn-label" id="labelRegion_miembro_superior">Miembro superior</span>
+        </button>
+
+        <button onclick="selectRegion('miembro_inferior')" id="btnRegion_miembro_inferior" class="flex flex-col items-center gap-2 group">
+          <div class="region-btn-circle" id="circleRegion_miembro_inferior">
+            <svg class="w-7 h-7 text-slate-300 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 2h3c.6 0 1 .4 1 1v9l1 9c0 .6-.4 1-1 1h-2c-.6 0-1-.4-1-1l-.5-8.5L8 21c0 .6-.4 1-1 1H5c-.6 0-1-.4-1-1l1-9V3c0-.6.4-1 1-1h2zm8 0h3c.6 0 1 .4 1 1v9l1 9c0 .6-.4 1-1 1h-2c-.6 0-1-.4-1-1l-.5-8.5L16 21c0 .6-.4 1-1 1h-2c-.6 0-1-.4-1-1l1-9V3c0-.6.4-1 1-1h2z"/>
+            </svg>
+          </div>
+          <span class="region-btn-label" id="labelRegion_miembro_inferior">Miembro inferior</span>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- CAROUSEL / GRID OF ANATOMICAL CARDS -->
+    <div class="flex-1 p-6 overflow-y-auto">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-5 gap-2">
+          <div>
+            <h2 id="regionTitle" class="text-lg font-bold text-white tracking-tight">Tronco (Tórax, Abdomen y Pelvis)</h2>
+            <p id="regionSubtitle" class="text-xs text-slate-400 mt-0.5 font-mono">Tortora 13ª Ed. · Cap. 7, 8, 11</p>
+          </div>
+          <!-- Plane switcher -->
+          <div class="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/10 text-xs backdrop-blur-sm">
+            <button onclick="setCardPlane('anterior')" id="btnPlane_anterior" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 font-bold text-xs">Anterior</button>
+            <button onclick="setCardPlane('posterior')" id="btnPlane_posterior" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white text-xs">Posterior</button>
+            <button onclick="setCardPlane('seccion')" id="btnPlane_seccion" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white text-xs">Sección</button>
+          </div>
+        </div>
+        <!-- Cards Grid -->
+        <div id="regionalCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- VIEW 2: PLANOS Y CORTES ANATÓMICOS (TORTORA 13ª ED. CAPÍTULO 1 COMPLETO) -->
+  <!-- ========================================================================= -->
+  <section id="viewPlanes" class="flex-1 hidden flex-col bg-slate-800 p-6 overflow-y-auto">
+    <div class="max-w-6xl mx-auto space-y-6 w-full">
+      <!-- Section Header -->
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center gap-2 text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1">
+          <span>📐 Anatomía Descriptiva • Tortora 13ª Edición (Capítulo 1)</span>
+        </div>
+        <h2 class="text-2xl font-bold text-white tracking-tight">Planos Anatómicos, Ejes, Cortes y Cuadrantes</h2>
+        <p class="text-xs text-slate-300 mt-2 max-w-4xl leading-relaxed">
+          Para describir con exactitud las estructuras del cuerpo humano, la anatomía toma como referencia invariable la <strong>Posición Anatómica estándar</strong> (sujeto erguido mirando al frente, miembros superiores a los lados con las palmas orientadas hacia adelante y pies apoyados y paralelos). A partir de ella se trazan superficies imaginarias bidimensionales denominadas <strong>Planos Anatómicos</strong>.
+        </p>
+      </div>
+
+      <!-- Planes Selector Pills -->
+      <div class="flex flex-wrap gap-2 text-xs font-semibold">
+        <button onclick="selectAnatomicalPlane('sagital')" id="btnPlaneSagital" class="px-4 py-2 rounded-xl bg-emerald-600 text-white shadow-md transition-all">
+          1. Plano Sagital / Mediano
+        </button>
+        <button onclick="selectAnatomicalPlane('frontal')" id="btnPlaneFrontal" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-700 transition-all">
+          2. Plano Frontal / Coronal
+        </button>
+        <button onclick="selectAnatomicalPlane('transversal')" id="btnPlaneTransversal" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-700 transition-all">
+          3. Plano Transversal / Axial
+        </button>
+        <button onclick="selectAnatomicalPlane('oblicuo')" id="btnPlaneOblicuo" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-700 transition-all">
+          4. Plano Oblicuo
+        </button>
+        <button onclick="selectAnatomicalPlane('cuadrantes')" id="btnPlaneCuadrantes" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-700 transition-all">
+          5. Las 9 Regiones y 4 Cuadrantes Abdominales
+        </button>
+      </div>
+
+      <!-- Interactive Plane Display Card -->
+      <div id="planeDetailCard" class="bg-slate-900 border border-slate-700 rounded-2xl p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 shadow-2xl">
+        <!-- Injected via JS -->
+      </div>
+
+      <!-- Directional Terms Reference Grid (Tortora Cuadro 1.1) -->
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Cuadro 1.1 Tortora</span>
+            <h3 class="text-lg font-bold text-white mt-0.5">Términos Direccionales Anatómicos Comparativos</h3>
+          </div>
+          <span class="text-xs text-slate-400 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">Parejas Antagónicas de Referencia</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs" id="directionalTermsGrid">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- VIEW 3: ATLAS SISTÉMICO (LOS 11 SISTEMAS DE TORTORA CON MAPA CORPORAL) -->
+  <!-- ========================================================================= -->
+  <section id="viewAtlas" class="flex-1 hidden flex-col lg:flex-row overflow-hidden">
+    <!-- Left Column: System Selector -->
+    <aside class="w-full lg:w-80 border-r border-slate-700 bg-slate-900/60 p-4 flex flex-col gap-3 overflow-y-auto shrink-0">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">11 Sistemas Corporales</h2>
+        <span id="organCounterBadge" class="text-[11px] bg-slate-800 text-emerald-400 border border-slate-700 px-2 py-0.5 rounded-full font-mono">11 sistemas</span>
+      </div>
+      <div id="systemsListContainer" class="space-y-1.5"></div>
+    </aside>
+
+    <!-- Center Column: Interactive Anatomy Map with Layer Toggles -->
+    <div class="flex-1 flex flex-col bg-slate-800/60 p-4 overflow-hidden relative">
+      <div class="bg-slate-900/80 backdrop-blur border border-slate-700 rounded-2xl p-2.5 mb-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span>Capas Visibles:</span>
+        </div>
+        <div class="flex flex-wrap gap-1 text-xs">
+          <button onclick="toggleLayer('esqueleto')" id="btnLayer_esqueleto" class="px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-800 text-slate-200 transition-all">🦴 Esqueleto</button>
+          <button onclick="toggleLayer('cardio')" id="btnLayer_cardio" class="px-2.5 py-1 rounded-lg border border-red-500/40 bg-red-500/20 text-red-300 transition-all">❤️ Cardio</button>
+          <button onclick="toggleLayer('nervioso')" id="btnLayer_nervioso" class="px-2.5 py-1 rounded-lg border border-indigo-500/40 bg-indigo-500/20 text-indigo-300 transition-all">🧠 Nervioso</button>
+          <button onclick="toggleLayer('respiratorio')" id="btnLayer_respiratorio" class="px-2.5 py-1 rounded-lg border border-cyan-500/40 bg-cyan-500/20 text-cyan-300 transition-all">🫁 Pulmones</button>
+          <button onclick="toggleLayer('digestivo')" id="btnLayer_digestivo" class="px-2.5 py-1 rounded-lg border border-orange-500/40 bg-orange-500/20 text-orange-300 transition-all">🍏 Digestivo</button>
+          <button onclick="toggleLayer('urinario')" id="btnLayer_urinario" class="px-2.5 py-1 rounded-lg border border-blue-500/40 bg-blue-500/20 text-blue-300 transition-all">💧 Renal</button>
+          <button onclick="toggleAllLayers()" class="px-2 py-1 rounded-lg border border-slate-700 bg-slate-900 text-slate-300 hover:text-white text-[11px]">Alternar Todo</button>
+        </div>
+      </div>
+
+      <!-- SVG Map Container -->
+      <div class="flex-1 rounded-2xl border border-slate-700 bg-slate-900/60 flex items-center justify-center p-2 relative overflow-hidden">
+        <div class="absolute top-3 left-4 text-xs text-slate-400 pointer-events-none flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+          <span>Toca un órgano para ver sus células histológicas y fisiología según Tortora 13ª ed.</span>
+        </div>
+
+        <svg id="anatomySvg" viewBox="0 0 400 700" class="h-full max-h-[600px] w-auto drop-shadow-2xl select-none">
+          <defs>
+            <linearGradient id="gradBody" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#334155" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="#1e293b" stop-opacity="0.95"/>
+            </linearGradient>
+            <linearGradient id="gradHeart" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#be123c"/>
+            </linearGradient>
+            <linearGradient id="gradLungs" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.8"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0.8"/>
+            </linearGradient>
+            <linearGradient id="gradLiver" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ea580c"/><stop offset="100%" stop-color="#9a3412"/>
+            </linearGradient>
+            <linearGradient id="gradStomach" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f97316" stop-opacity="0.85"/><stop offset="100%" stop-color="#c2410c" stop-opacity="0.85"/>
+            </linearGradient>
+            <linearGradient id="gradKidney" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Body Silhouette -->
+          <path d="M 200 40 C 175 40, 160 65, 160 95 C 160 115, 172 135, 185 142 L 182 155 C 150 165, 115 185, 95 240 C 80 280, 65 370, 58 420 C 55 435, 68 440, 75 425 C 85 385, 105 300, 120 270 L 125 320 C 125 380, 130 430, 140 450 L 140 570 C 142 610, 145 640, 140 660 C 138 670, 155 675, 160 660 L 180 560 C 188 510, 195 470, 200 460 C 205 470, 212 510, 220 560 L 240 660 C 245 675, 262 670, 260 660 C 255 640, 258 610, 260 570 L 260 450 C 270 430, 275 380, 275 320 L 280 270 C 295 300, 315 385, 325 425 C 332 440, 345 435, 342 420 C 335 370, 320 280, 305 240 C 285 185, 250 165, 218 155 L 215 142 C 228 135, 240 115, 240 95 C 240 65, 225 40, 200 40 Z" fill="url(#gradBody)" stroke="#475569" stroke-width="2"/>
+
+          <!-- Layers -->
+          <g id="layer_esqueleto"><ellipse cx="200" cy="92" rx="28" ry="36" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,2"/><line x1="200" y1="140" x2="200" y2="420" stroke="#94a3b8" stroke-width="3"/><path d="M 175 190 Q 200 180 225 190 M 168 210 Q 200 200 232 210 M 165 230 Q 200 220 235 230 M 168 250 Q 200 240 232 250" fill="none" stroke="#64748b" stroke-width="2"/><path d="M 160 410 Q 200 440 240 410 Q 200 460 160 410" fill="none" stroke="#94a3b8" stroke-width="2.5"/></g>
+          <g id="layer_nervioso" class="cursor-pointer" onclick="selectOrganById('encefalo-cerebro')"><path d="M 180 85 C 180 65, 220 65, 220 85 C 225 98, 218 115, 200 115 C 182 115, 175 98, 180 85 Z" fill="#6366f1" opacity="0.85" stroke="#a5b4fc" stroke-width="1.5"/><line x1="200" y1="115" x2="200" y2="340" stroke="#818cf8" stroke-width="2.5"/></g>
+          <g id="layer_respiratorio" class="cursor-pointer" onclick="selectOrganById('pulmones-alveolos')"><line x1="200" y1="145" x2="200" y2="185" stroke="#38bdf8" stroke-width="3"/><path d="M 194 190 C 170 190, 155 210, 158 265 C 160 280, 185 285, 194 275 Z" fill="url(#gradLungs)" stroke="#0284c7" stroke-width="1.5"/><path d="M 206 190 C 230 190, 245 210, 242 265 C 240 280, 215 285, 206 275 Z" fill="url(#gradLungs)" stroke="#0284c7" stroke-width="1.5"/></g>
+          <g id="layer_cardio" class="cursor-pointer" onclick="selectOrganById('corazon-valvulas')"><path d="M 198 185 Q 202 170 208 185 L 208 280" fill="none" stroke="#ef4444" stroke-width="2.5"/><path d="M 194 175 L 194 280" fill="none" stroke="#3b82f6" stroke-width="2.5"/><path d="M 200 220 C 192 205, 180 215, 188 230 L 204 250 L 218 230 C 225 215, 214 205, 206 220 Z" fill="url(#gradHeart)" stroke="#fda4af" stroke-width="1.5"/></g>
+          <g id="layer_digestivo"><path d="M 160 285 C 160 270, 200 275, 205 295 C 190 320, 160 315, 160 285 Z" fill="url(#gradLiver)" stroke="#c2410c" stroke-width="1.5" class="cursor-pointer" onclick="selectOrganById('higado-vesicula')"/><path d="M 205 290 C 220 280, 238 295, 230 325 C 215 335, 200 315, 205 290 Z" fill="url(#gradStomach)" stroke="#ea580c" stroke-width="1.5" class="cursor-pointer" onclick="selectOrganById('estomago-digestivo')"/><path d="M 175 350 Q 200 340 225 350 Q 230 390 200 395 Q 170 390 175 350 Z" fill="#d97706" opacity="0.75" stroke="#b45309" stroke-width="1.5" class="cursor-pointer" onclick="selectOrganById('intestino-delgado-grueso')"/></g>
+          <g id="layer_urinario"><ellipse cx="178" cy="325" rx="7" ry="12" fill="url(#gradKidney)" stroke="#60a5fa" stroke-width="1.5" class="cursor-pointer" onclick="selectOrganById('rinones-nefronas')"/><ellipse cx="222" cy="328" rx="7" ry="12" fill="url(#gradKidney)" stroke="#60a5fa" stroke-width="1.5" class="cursor-pointer" onclick="selectOrganById('rinones-nefronas')"/><circle cx="200" cy="425" r="9" fill="#2563eb" stroke="#bfdbfe" stroke-width="1.5" class="cursor-pointer" onclick="selectOrganById('ureteres-vejiga-uretra')"/></g>
+
+          <!-- Hotspots -->
+          <g class="cursor-pointer group" onclick="selectOrganById('encefalo-cerebro')"><circle cx="200" cy="90" r="14" class="fill-indigo-500/20 hotspot-pulse"/><circle cx="200" cy="90" r="4.5" class="fill-indigo-400 stroke-white stroke-2"/></g>
+          <g class="cursor-pointer group" onclick="selectOrganById('corazon-valvulas')"><circle cx="204" cy="235" r="14" class="fill-rose-500/20 hotspot-pulse"/><circle cx="204" cy="235" r="4.5" class="fill-rose-500 stroke-white stroke-2"/></g>
+          <g class="cursor-pointer group" onclick="selectOrganById('pulmones-alveolos')"><circle cx="170" cy="245" r="12" class="fill-cyan-500/20 hotspot-pulse"/><circle cx="170" cy="245" r="4" class="fill-cyan-400 stroke-white stroke-2"/></g>
+          <g class="cursor-pointer group" onclick="selectOrganById('higado-vesicula')"><circle cx="180" cy="295" r="12" class="fill-orange-500/20 hotspot-pulse"/><circle cx="180" cy="295" r="4" class="fill-orange-500 stroke-white stroke-2"/></g>
+          <g class="cursor-pointer group" onclick="selectOrganById('estomago-digestivo')"><circle cx="220" cy="305" r="12" class="fill-amber-500/20 hotspot-pulse"/><circle cx="220" cy="305" r="4" class="fill-amber-400 stroke-white stroke-2"/></g>
+          <g class="cursor-pointer group" onclick="selectOrganById('rinones-nefronas')"><circle cx="178" cy="325" r="12" class="fill-blue-500/20 hotspot-pulse"/><circle cx="178" cy="325" r="4" class="fill-blue-400 stroke-white stroke-2"/></g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Right Column: Organ List & Deep Dive Inspector -->
+    <aside class="w-full lg:w-96 border-l border-slate-700 bg-slate-900/60 p-4 flex flex-col gap-4 overflow-y-auto shrink-0">
+      <div id="systemHeaderCard" class="p-3.5 rounded-xl border border-slate-700 bg-slate-900/80"></div>
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2 flex items-center justify-between">
+          <span>Órganos y Componentes</span>
+          <span id="organsCountBadge" class="text-[11px] text-emerald-400 font-mono">3 componentes</span>
+        </h3>
+        <div id="organsListContainer" class="space-y-2"></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- VIEW 4: BUCLES HOMEOSTÁTICOS & LABORATORIO DINÁMICO EN VIVO -->
+  <!-- ========================================================================= -->
+  <section id="viewHomeostasis" class="flex-1 hidden p-6 overflow-y-auto bg-slate-800">
+    <div class="max-w-5xl mx-auto space-y-6">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6">
+        <div class="flex items-center gap-2 text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1">
+          <span>⚖️ Principio Rector de Tortora 13ª Edición</span>
+        </div>
+        <h2 class="text-2xl font-bold text-white tracking-tight">Circuitos de Retroalimentación Homeostática</h2>
+        <p class="text-xs text-slate-300 mt-1 max-w-3xl leading-relaxed">
+          La homeostasis es la condición de equilibrio dinámico del medio interno corporal. Según Tortora, un sistema de retroalimentación consta de 3 elementos primarios: <strong>Receptor</strong>, <strong>Centro de control</strong> y <strong>Efector</strong>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="homeoSelectorGrid"></div>
+      <div id="activeLoopVisualizer" class="bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-6"></div>
+
+      <!-- SIMULADOR DINÁMICO EN TIEMPO REAL -->
+      <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-6 space-y-6 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-700 gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Laboratorio Fisiológico Interactivo</span>
+            </div>
+            <h3 class="text-lg font-bold text-white mt-0.5">Simulador de Desviaciones Homeostáticas en Vivo</h3>
+          </div>
+          <span class="text-xs text-slate-300 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
+            Desliza los controles para observar la respuesta orgánica inmediata
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Parameter 1: Glucemia -->
+          <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold text-slate-200">Glucemia Plasmática</span>
+                <span id="sliderGlucoseVal" class="font-mono font-bold text-emerald-400 text-sm">90 mg/dL</span>
+              </div>
+              <input id="sliderGlucose" type="range" min="50" max="220" value="90" step="5" class="w-full accent-emerald-500 cursor-pointer" oninput="updateLiveSimulator()"/>
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>50 (Hipo)</span>
+                <span class="text-emerald-400 font-semibold">70-100 (Normal)</span>
+                <span>220 (Hiper)</span>
+              </div>
+            </div>
+            <div id="simGlucoseFeedback" class="mt-4 p-3 rounded-lg text-xs leading-relaxed border transition-colors"></div>
+          </div>
+
+          <!-- Parameter 2: PAM -->
+          <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold text-slate-200">Presión Arterial Media (PAM)</span>
+                <span id="sliderBpVal" class="font-mono font-bold text-blue-400 text-sm">93 mmHg</span>
+              </div>
+              <input id="sliderBp" type="range" min="50" max="160" value="93" step="2" class="w-full accent-blue-500 cursor-pointer" oninput="updateLiveSimulator()"/>
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>50 (Hipotensión)</span>
+                <span class="text-blue-400 font-semibold">70-105 (Normal)</span>
+                <span>160 (Hipertensión)</span>
+              </div>
+            </div>
+            <div id="simBpFeedback" class="mt-4 p-3 rounded-lg text-xs leading-relaxed border transition-colors"></div>
+          </div>
+
+          <!-- Parameter 3: Temperatura Central -->
+          <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold text-slate-200">Temperatura Central</span>
+                <span id="sliderTempVal" class="font-mono font-bold text-rose-400 text-sm">37.0 °C</span>
+              </div>
+              <input id="sliderTemp" type="range" min="35.0" max="41.0" value="37.0" step="0.2" class="w-full accent-rose-500 cursor-pointer" oninput="updateLiveSimulator()"/>
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>35.0 (Hipotermia)</span>
+                <span class="text-rose-400 font-semibold">36.5-37.5 (Normal)</span>
+                <span>41.0 (Fiebre)</span>
+              </div>
+            </div>
+            <div id="simTempFeedback" class="mt-4 p-3 rounded-lg text-xs leading-relaxed border transition-colors"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- VIEW 5: MODO QUIZ & FLASHCARDS & CASOS CLÍNICOS TORTORA -->
+  <!-- ========================================================================= -->
+  <section id="viewQuiz" class="flex-1 hidden p-6 overflow-y-auto bg-slate-800">
+    <div class="max-w-4xl mx-auto space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-700 gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white tracking-tight">Evaluación y Casos Clínicos (Tortora 13ª Ed.)</h2>
+          <p class="text-xs text-slate-300">Preguntas de opción múltiple, casos clínicos razonados y flashcards 3D</p>
+        </div>
+        <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-700 text-xs font-medium">
+          <button id="tabQuizQuestions" onclick="switchStudyMode('questions')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-medium">
+            Cuestionario
+          </button>
+          <button id="tabCases" onclick="switchStudyMode('cases')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">
+            Casos Clínicos
+          </button>
+          <button id="tabFlashcards" onclick="switchStudyMode('flashcards')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">
+            Flashcards 3D
+          </button>
+        </div>
+      </div>
+
+      <!-- Subview: Cuestionario -->
+      <div id="subviewQuestions" class="space-y-4">
+        <div class="flex items-center justify-between bg-slate-900 p-3 rounded-xl border border-slate-700 text-xs">
+          <span id="quizProgressText" class="text-slate-300 font-medium">Pregunta 1 de 8</span>
+          <span id="quizScoreText" class="text-emerald-400 font-mono font-semibold">Puntaje: 0 / 8</span>
+        </div>
+        <div id="quizQuestionCard" class="bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-4"></div>
+      </div>
+
+      <!-- Subview: Casos Clínicos Tortora -->
+      <div id="subviewCases" class="hidden space-y-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Casos Médicos Integradores</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">Diagnóstico y Razonamiento Fisiopatológico</h3>
+            </div>
+            <span class="text-xs text-slate-400">Tortora 13ª Edición</span>
+          </div>
+          <div id="clinicalCasesContainer" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- Subview: Flashcards -->
+      <div id="subviewFlashcards" class="hidden space-y-6">
+        <div class="text-center text-xs text-slate-300">
+          Haz clic en la tarjeta para girarla y comprobar la respuesta
+        </div>
+        <div id="flashcardsContainer" class="flex flex-col items-center justify-center"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL DE DETALLE REGIONAL (ANATOMÍA PROFUNDA CON MUCHO MÁS TEXTO)         -->
+  <!-- ========================================================================= -->
+  <div id="regionalDetailModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up">
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-800 flex items-start justify-between bg-slate-950/80">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="regModalRegionBadge" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-white text-slate-900 uppercase"></span>
+            <span id="regModalRefBadge" class="text-[11px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full font-semibold">Tortora 13ª Edición</span>
+          </div>
+          <h2 id="regModalTitle" class="text-2xl font-bold text-white mt-1"></h2>
+          <p id="regModalSubtitle" class="text-xs text-slate-400 italic"></p>
+        </div>
+        <button onclick="closeRegionalModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body with Expanded Texts -->
+      <div class="p-6 overflow-y-auto space-y-6 text-xs">
+        <!-- Visual Diagram Box -->
+        <div id="regModalGraphicBox" class="w-full h-52 bg-gradient-to-b from-slate-100 to-slate-200 rounded-xl flex items-center justify-center border border-slate-600 shadow-inner overflow-hidden p-3"></div>
+
+        <!-- In-depth Anatomy Text from Tortora 13th Ed. -->
+        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-2">
+          <h4 class="font-bold text-emerald-400 uppercase tracking-wider text-xs flex items-center gap-1.5">
+            <span>📖</span> Anatomía Descriptiva y Biomecánica (Tortora 13ª Edición):
+          </h4>
+          <p id="regModalDescription" class="text-slate-300 leading-relaxed text-xs"></p>
+          <div id="regModalExtraText" class="text-slate-400 leading-relaxed text-xs pt-2 border-t border-slate-800/80"></div>
+        </div>
+
+        <!-- Specific Structures List -->
+        <div>
+          <h4 class="font-bold text-slate-200 uppercase tracking-wider text-xs mb-3 flex items-center justify-between">
+            <span>🔬 Estructuras, Inserciones e Inervación:</span>
+            <span class="text-[11px] text-emerald-400 font-normal">Terminología Anatómica Internacional</span>
+          </h4>
+          <div id="regModalStructuresGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Clinical Correlate (Tortora Correlación Clínica) -->
+        <div class="bg-rose-950/20 p-5 rounded-xl border border-rose-500/30 space-y-1.5">
+          <h4 class="font-bold text-rose-400 uppercase tracking-wider text-xs flex items-center gap-1.5">
+            <span>🩺</span> Correlación Clínica Específica (Recuadro Clínico Tortora 13ª Ed.):
+          </h4>
+          <p id="regModalClinical" class="text-rose-200 leading-relaxed text-xs"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE DETALLE SISTÉMICO -->
+  <div id="organModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div id="modalHeader" class="p-5 border-b border-slate-800 flex items-start justify-between bg-slate-950/60">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="modalSystemBadge" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold"></span>
+            <span id="modalCavityBadge" class="text-[11px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full"></span>
+          </div>
+          <h2 id="modalTitle" class="text-xl font-bold text-white mt-1"></h2>
+          <p id="modalLatinName" class="text-xs text-slate-400 italic"></p>
+        </div>
+        <button onclick="closeOrganModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex border-b border-slate-800 bg-slate-950/40 px-5 text-xs font-medium">
+        <button id="modalTabHistology" onclick="switchModalTab('histology')" class="py-2.5 px-3 border-b-2 border-emerald-500 text-emerald-400 font-semibold">🔬 Histología & Células</button>
+        <button id="modalTabPhysiology" onclick="switchModalTab('physiology')" class="py-2.5 px-3 border-b-2 border-transparent text-slate-400 hover:text-white">⚡ Fisiología Tortora</button>
+        <button id="modalTabHomeostasis" onclick="switchModalTab('homeostasis')" class="py-2.5 px-3 border-b-2 border-transparent text-slate-400 hover:text-white">⚖️ Homeostasis</button>
+        <button id="modalTabClinical" onclick="switchModalTab('clinical')" class="py-2.5 px-3 border-b-2 border-transparent text-slate-400 hover:text-white">🩺 Clínica</button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT & TORTORA 13TH ED DATASET -->
+  <script>
+    // =========================================================================
+    // 1. DATASET DE PLANOS Y CORTES ANATÓMICOS (TORTORA 13ª ED. CAPÍTULO 1)
+    // =========================================================================
+    const planesData = {
+      sagital: {
+        title: "Plano Sagital y Mediosagital (Mediano)",
+        definition: "El plano sagital es una superficie vertical que atraviesa longitudinalmente el cuerpo o un órgano, dividiéndolo en lados derecho (dexter) e izquierdo (sinister).",
+        tortoraDetails: "Según Tortora 13ª edición (pág. 16), cuando este plano pasa exactamente por la línea media de la cabeza y el tronco, dividiendo el cuerpo en dos mitades simétricas iguales derecha e izquierda, se denomina Plano Mediosagital o Plano Mediano. Si por el contrario no pasa por la línea media y divide el cuerpo en dos mitades desiguales, se conoce como Plano Parasagital (para- = al lado de).",
+        organsObserved: "En un corte sagital medio de cabeza y tronco se observan claramente: cuerpo calloso, tálamo, tronco encefálico, cerebelo, conducto raquídeo con la médula espinal, esternón por delante, columna vertebral por detrás, tráquea, esófago y cavidad pélvica.",
+        clinicalUse: "Las imágenes por resonancia magnética (RM) sagitales son el estándar de oro en neurocirugía y traumatología para evaluar hernias discales, estenosis del canal vertebral y compresiones medulares.",
+        svgDiagram: `
+          <svg viewBox="0 0 300 240" class="w-full h-full drop-shadow-md">
+            <!-- Body silhouette in 3/4 with vertical red dividing plane -->
+            <rect x="135" y="10" width="30" height="220" fill="#ef4444" opacity="0.35" stroke="#dc2626" stroke-width="2"/>
+            <!-- Silhouette -->
+            <ellipse cx="150" cy="40" rx="24" ry="28" fill="none" stroke="#94a3b8" stroke-width="2"/>
+            <path d="M120 70 Q150 65 180 70 L185 160 Q150 165 115 160 Z" fill="none" stroke="#94a3b8" stroke-width="2"/>
+            <!-- Sagittal Line label -->
+            <line x1="150" y1="5" x2="150" y2="235" stroke="#ef4444" stroke-width="3" stroke-dasharray="4,3"/>
+            <text x="160" y="25" fill="#f87171" font-size="11" font-weight="bold">Plano Sagital Medio</text>
+            <text x="75" y="115" fill="#38bdf8" font-size="11" font-weight="bold">Lado Derecho</text>
+            <text x="185" y="115" fill="#38bdf8" font-size="11" font-weight="bold">Lado Izquierdo</text>
+          </svg>
+        `
+      },
+      frontal: {
+        title: "Plano Frontal o Coronal",
+        definition: "El plano frontal (denominado coronal porque sigue la dirección de la sutura coronal del cráneo) es un plano vertical orientado perpendicularmente respecto al plano sagital.",
+        tortoraDetails: "Tortora 13ª ed. (pág. 16) especifica que el plano frontal divide el cuerpo o un órgano en una porción anterior (ventral o delantera) y una porción posterior (dorsal o trasera). Un corte coronal de tórax permite apreciar simultáneamente ambos pulmones, el corazón interpuesto en el mediastino medio y la cúpula del músculo diafragma.",
+        organsObserved: "Lóbulos pulmonares derecho (3) e izquierdo (2), cámaras cardíacas (ambos ventrículos y aurículas con sus tabiques interventricular e interauricular), arcos costales seccionados bilateralmente y lóbulos hepáticos.",
+        clinicalUse: "Imprescindible en tomografía computarizada (TC) y radiografía de tórax posteroanterior (PA) para valorar cardiomegalia, derrames pleurales simétricos y neumotórax.",
+        svgDiagram: `
+          <svg viewBox="0 0 300 240" class="w-full h-full drop-shadow-md">
+            <!-- Frontal plane sheet cutting body into anterior and posterior -->
+            <polygon points="40,50 240,25 260,195 60,220" fill="#3b82f6" opacity="0.3" stroke="#2563eb" stroke-width="2"/>
+            <ellipse cx="150" cy="50" rx="25" ry="30" fill="none" stroke="#94a3b8" stroke-width="2"/>
+            <path d="M120 85 L180 85 L190 180 L110 180 Z" fill="none" stroke="#94a3b8" stroke-width="2"/>
+            <text x="50" y="45" fill="#60a5fa" font-size="11" font-weight="bold">Plano Frontal (Coronal)</text>
+            <text x="55" y="145" fill="#fca5a5" font-size="11" font-weight="bold">Porción Anterior (Ventral)</text>
+            <text x="175" y="115" fill="#93c5fd" font-size="11" font-weight="bold">Porción Posterior (Dorsal)</text>
+          </svg>
+        `
+      },
+      transversal: {
+        title: "Plano Transversal (Horizontal o Axial)",
+        definition: "El plano transversal divide el cuerpo o un órgano en una porción superior (cefálica o de la cabeza) y una porción inferior (caudal o hacia los pies).",
+        tortoraDetails: "En la terminología clínica moderna descrita en Tortora 13ª ed. (pág. 16-17), los cortes transversales se denominan rutinariamente Secciones Axiales o Tomografías Axiales Computarizadas (TAC). Este plano es rigurosamente perpendicular tanto al plano sagital como al frontal.",
+        organsObserved: "En un corte axial a nivel de la vértebra T12/L1 se aprecian: lóbulo hepático derecho, vesícula biliar, estómago con su luz gástrica, bazo en el receso posterolateral izquierdo, páncreas retroperitoneal, ambos riñones alojados en la grasa pararrenal y los grandes vasos (aorta abdominal y vena cava inferior).",
+        clinicalUse: "Base universal de interpretación en tomografía axial computarizada (TAC) y resonancia magnética para estadificación de tumores abdominales y pancreatitis.",
+        svgDiagram: `
+          <svg viewBox="0 0 300 240" class="w-full h-full drop-shadow-md">
+            <!-- Horizontal blue plane slice -->
+            <ellipse cx="150" cy="120" rx="120" ry="40" fill="#10b981" opacity="0.35" stroke="#059669" stroke-width="2"/>
+            <ellipse cx="150" cy="40" rx="20" ry="24" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="150" y1="64" x2="150" y2="200" stroke="#94a3b8" stroke-width="2"/>
+            <text x="45" y="110" fill="#34d399" font-size="11" font-weight="bold">Plano Transversal (Axial)</text>
+            <text x="155" y="75" fill="#f8fafc" font-size="11" font-weight="bold">Porción Superior (Cefálica)</text>
+            <text x="155" y="175" fill="#f8fafc" font-size="11" font-weight="bold">Porción Inferior (Caudal)</text>
+          </svg>
+        `
+      },
+      oblicuo: {
+        title: "Plano Oblicuo",
+        definition: "Un plano oblicuo es aquel que atraviesa el cuerpo o cualquiera de sus órganos formando un ángulo oblicuo (distinto de 90 grados) con respecto a los planos sagital, frontal y transversal.",
+        tortoraDetails: "Tortora 13ª ed. (pág. 17) señala que aunque la mayoría de los estudios diagnósticos se basan en los tres planos ortogonales rectos, las arterias coronarias y el cayado aórtico discurren oblicuamente en el tórax, por lo que las ecocardiografías y angiografías coronarias se obtienen casi siempre en proyecciones oblicuas (ej. Oblicua Anterior Derecha OAD u Oblicua Anterior Izquierda OAI).",
+        organsObserved: "Trayecto longitudinal de la arteria descendente anterior (ADA) cardíaca, ángulo esplénico y hepático del colon y eje largo del cuello femoral.",
+        clinicalUse: "Ecocardiografía Doppler de cuatro cámaras oblicuas y proyecciones radiológicas traumatológicas de escafoides y tobillo.",
+        svgDiagram: `
+          <svg viewBox="0 0 300 240" class="w-full h-full drop-shadow-md">
+            <line x1="40" y1="180" x2="260" y2="60" stroke="#f59e0b" stroke-width="4" stroke-dasharray="6,4"/>
+            <rect x="50" y="60" width="180" height="120" rx="12" fill="#f59e0b" opacity="0.2" stroke="#d97706" stroke-width="2" transform="rotate(-25 150 120)"/>
+            <text x="60" y="200" fill="#fbbf24" font-size="11" font-weight="bold">Plano Oblicuo (Inclinación angular ≠ 90°)</text>
+          </svg>
+        `
+      },
+      cuadrantes: {
+        title: "Las 9 Regiones y 4 Cuadrantes Abdominopélvicos",
+        definition: "Sistemas anatómicos de división superficial del abdomen descritos detalladamente en Tortora 13ª ed. (pág. 20-22) para localizar con precisión el dolor visceral y las masas patológicas.",
+        tortoraDetails: "La división en 9 regiones utiliza 4 líneas imaginarias: 2 horizontales (línea subcostal que pasa bajo el cartílago de la 10ª costilla y línea transtubercular entre los tubérculos de las crestas ilíacas) y 2 verticales (líneas medioclaviculares derecha e izquierda). La división en 4 cuadrantes (CSD, CSI, CID, CII) utiliza un plano sagital mediano y un plano transumbilical horizontal que se cruzan en el ombligo.",
+        organsObserved: `
+          • Hipocondrio Derecho: Lóbulo hepático derecho, vesícula biliar, polo superior riñón derecho, flexura cólica derecha.
+          • Epigastrio: Estómago, lóbulo hepático izquierdo, cuerpo de páncreas, aorta abdominal.
+          • Hipocondrio Izquierdo: Bazo, fundus gástrico, cola del páncreas, flexura cólica izquierda.
+          • Flanco Derecho: Colon ascendente y parte del intestino delgado.
+          • Región Umbilical (Mesogastrio): Intestino delgado (yeyuno/íleon) y epiplón mayor.
+          • Flanco Izquierdo: Colon descendente.
+          • Fosa Ilíaca Derecha (Inguinal): Ciego, apéndice vermiforme y ovario derecho.
+          • Hipogastrio (Región Púbica): Vejiga urinaria, útero grávido y colon sigmoide.
+          • Fosa Ilíaca Izquierda: Colon sigmoide y ovario izquierdo.
+        `,
+        clinicalUse: "Diagnóstico diferencial de abdomen agudo: Dolor en FID orienta a Apendicitis aguda (punto de McBurney); dolor en Hipocondrio Derecho orienta a Colecistitis aguda (Signo de Murphy positivo); dolor epigástrico irradiado en cinturón orienta a Pancreatitis aguda.",
+        svgDiagram: `
+          <svg viewBox="0 0 240 240" class="w-full h-full drop-shadow-md">
+            <!-- 3x3 Grid of 9 Abdominal Regions -->
+            <rect x="20" y="20" width="200" height="200" rx="10" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+            <line x1="86" y1="20" x2="86" y2="220" stroke="#10b981" stroke-width="2"/>
+            <line x1="153" y1="20" x2="153" y2="220" stroke="#10b981" stroke-width="2"/>
+            <line x1="20" y1="86" x2="220" y2="86" stroke="#10b981" stroke-width="2"/>
+            <line x1="20" y1="153" x2="220" y2="153" stroke="#10b981" stroke-width="2"/>
+            <!-- Labels -->
+            <text x="30" y="55" fill="#94a3b8" font-size="8" font-weight="bold">Hipoc. Der.</text>
+            <text x="96" y="55" fill="#38bdf8" font-size="9" font-weight="bold">Epigastrio</text>
+            <text x="162" y="55" fill="#94a3b8" font-size="8" font-weight="bold">Hipoc. Izq.</text>
+            <text x="32" y="122" fill="#94a3b8" font-size="8" font-weight="bold">Flanco Der.</text>
+            <text x="96" y="122" fill="#38bdf8" font-size="9" font-weight="bold">Umbilical</text>
+            <text x="162" y="122" fill="#94a3b8" font-size="8" font-weight="bold">Flanco Izq.</text>
+            <text x="32" y="190" fill="#f87171" font-size="8" font-weight="bold">F.I. Der. (Apend)</text>
+            <text x="96" y="190" fill="#38bdf8" font-size="9" font-weight="bold">Hipogastrio</text>
+            <text x="162" y="190" fill="#94a3b8" font-size="8" font-weight="bold">F.I. Izq.</text>
+          </svg>
+        `
+      }
+    };
+
+    let activePlaneKey = 'sagital';
+
+    function selectAnatomicalPlane(planeKey) {
+      activePlaneKey = planeKey;
+      const p = planesData[planeKey];
+
+      // Update button highlights
+      ['sagital', 'frontal', 'transversal', 'oblicuo', 'cuadrantes'].forEach(k => {
+        const btn = document.getElementById(`btnPlane${k.charAt(0).toUpperCase() + k.slice(1)}`);
+        if (k === planeKey) {
+          btn.className = "px-4 py-2 rounded-xl bg-emerald-600 text-white shadow-md font-bold transition-all";
+        } else {
+          btn.className = "px-4 py-2 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-700 transition-all";
+        }
+      });
+
+      // Render details
+      const card = document.getElementById('planeDetailCard');
+      card.innerHTML = `
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold uppercase tracking-wider border border-emerald-500/30">
+              Plano Fisiológico
+            </span>
+            <span class="text-xs text-slate-400 font-mono">Tortora 13ª Ed. Pág. 16-22</span>
+          </div>
+          <h3 class="text-xl font-bold text-white tracking-tight">${p.title}</h3>
+          
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1.5">
+            <h4 class="font-bold text-emerald-400 uppercase tracking-wider text-[11px]">Definición Anatómica Rigurosa:</h4>
+            <p class="text-slate-300 leading-relaxed text-xs">${p.definition}</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <h4 class="font-bold text-slate-200 uppercase tracking-wider text-[11px]">Detalles y Cortes según Tortora 13ª Edición:</h4>
+            <p class="text-slate-400 leading-relaxed text-xs">${p.tortoraDetails}</p>
+          </div>
+
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1.5">
+            <h4 class="font-bold text-blue-400 uppercase tracking-wider text-[11px]">Estructuras y Órganos Visualizados en este Plano:</h4>
+            <p class="text-slate-300 leading-relaxed text-xs whitespace-pre-line">${p.organsObserved}</p>
+          </div>
+
+          <div class="bg-rose-950/30 p-4 rounded-xl border border-rose-500/30 space-y-1">
+            <h4 class="font-bold text-rose-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+              <span>🩺</span> Aplicación Diagnóstica y Clínica:
+            </h4>
+            <p class="text-rose-200 leading-relaxed text-xs">${p.clinicalUse}</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col items-center justify-center bg-slate-950 rounded-xl p-4 border border-slate-800 shadow-inner">
+          <span class="text-xs font-bold text-slate-400 mb-2 uppercase tracking-wide">Esquema Gráfico del Plano</span>
+          <div class="w-full h-64 flex items-center justify-center">
+            ${p.svgDiagram}
+          </div>
+        </div>
+      `;
+    }
+
+    // Directional Terms Grid (Tortora 13ª ed. Cuadro 1.1)
+    const directionalTerms = [
+      { term: "Superior (Cefálico / Craneal)", def: "Hacia la cabeza o la porción más elevada de una estructura.", ex: "El corazón es superior al hígado." },
+      { term: "Inferior (Caudal)", def: "Alejado de la cabeza o hacia la parte más baja de una estructura.", ex: "El estómago es inferior a los pulmones." },
+      { term: "Anterior (Ventral)", def: "Cerca de o en la parte delantera del cuerpo.", ex: "El esternón es anterior al corazón." },
+      { term: "Posterior (Dorsal)", def: "Cerca de o en la parte trasera del cuerpo.", ex: "El esófago es posterior a la tráquea." },
+      { term: "Medial", def: "Cercano a la línea media imaginaria del cuerpo.", ex: "El cúbito es medial respecto al radio." },
+      { term: "Lateral", def: "Alejado de la línea media imaginaria del cuerpo.", ex: "Los pulmones son laterales respecto al corazón." },
+      { term: "Intermedio", def: "Entre dos estructuras anatómicas.", ex: "El colon transverso es intermedio entre el colon ascendente y descendente." },
+      { term: "Ipsilateral", def: "Del mismo lado del cuerpo que otra estructura.", ex: "La vesícula biliar y el colon ascendente son ipsilaterales." },
+      { term: "Contralateral", def: "Del lado opuesto del cuerpo respecto a otra estructura.", ex: "El colon ascendente y descendente son contralaterales." },
+      { term: "Proximal", def: "Cercano a la unión de un miembro con el tronco; cercano al origen.", ex: "El húmero es proximal al radio." },
+      { term: "Distal", def: "Alejado de la unión de un miembro con el tronco; alejado del origen.", ex: "Las falanges de los dedos son distales al carpo." },
+      { term: "Superficial (Externo)", def: "Hacia la superficie del cuerpo o en ella.", ex: "Las costillas son superficiales a los pulmones." }
+    ];
+
+    function renderDirectionalTerms() {
+      const grid = document.getElementById('directionalTermsGrid');
+      grid.innerHTML = '';
+      directionalTerms.forEach(dt => {
+        const item = document.createElement('div');
+        item.className = "bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1";
+        item.innerHTML = `
+          <div class="font-bold text-emerald-400 text-xs">${dt.term}</div>
+          <p class="text-slate-300 text-[11px] leading-relaxed">${dt.def}</p>
+          <div class="text-slate-500 text-[10px] italic">Ejemplo Tortora: ${dt.ex}</div>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // 2. DATASET REGIONAL EXPANDIDO (CON MUCHO MÁS TEXTO MÉDICO TORTORA 13ª ED.)
+    // =========================================================================
+    const regionalData = {
+      tronco: {
+        title: "Tronco (Tórax, Abdomen y Pelvis)",
+        subtitle: "Tortora 13ª Edición • Capítulos 7, 8 y 11 (Esqueleto axial, apendicular y músculos del tronco)",
+        cards: [
+          {
+            id: "tronco-musculos-huesos",
+            mainTitle: "TRONCO",
+            subtitle: "Músculos y huesos",
+            tag: "Tronco",
+            description: "Vista anterolateral del tronco humano en disección por planos. Ilustra la perfecta interrelación entre la jaula torácica ósea y las fajas musculares de la pared toracoabdominal (músculo pectoral mayor, recto anterior del abdomen, oblicuo externo del abdomen y serrato anterior).",
+            extraText: "En Tortora 13ª ed. (Capítulo 11, págs. 364-372), se detalla cómo las fibras del músculo oblicuo externo se dirigen hacia abajo y medialmente ('manos en los bolsillos') mientras que las del oblicuo interno van perpendiculares en abanico, conformando una faja muscular multilaminar de resistencia que protege las vísceras intraabdominales sin necesidad de armazón óseo anterior rígido.",
+            structures: [
+              { name: "Pectoral Mayor", type: "Músculo torácico", detail: "Origen: clavícula y esternón. Inserción: tubérculo mayor del húmero. Inervación: nervios pectorales medial y lateral (C5-T1). Potente aductor y rotador medial del brazo." },
+              { name: "Recto del Abdomen", type: "Músculo abdominal", detail: "Dividido por 3 o 4 intersecciones tendinosas ('paquete de 6'). Flexiona la columna lumbar y aumenta la presión intraabdominal al defecar o toser." },
+              { name: "Oblicuo Externo", type: "Músculo ancho", detail: "Origen en las 8 costillas inferiores. Su aponeurosis inferior forma el ligamento inguinal (de Poupart)." },
+              { name: "Costillas verdaderas y falsas", type: "Esqueleto axial", detail: "12 pares de arcos óseos que protegen corazón, pulmones, hígado y bazo, participando activamente en la mecánica ventilatoria con los músculos intercostales." }
+            ],
+            clinical: "Hernias inguinales indirectas (a través del conducto inguinal hacia el escroto) y hernias umbilicales por debilidad de la línea alba. Diástasis de rectos postparto y fracturas costales con riesgo de neumotórax traumático (Tortora pág. 373).",
+            svgType: "muscles_and_bones"
+          },
+          {
+            id: "tronco-huesos",
+            mainTitle: "TRONCO",
+            subtitle: "Huesos",
+            tag: "Tronco",
+            description: "Esqueleto axial toracoabdominal completo: Esternón dividido en manubrio, cuerpo y apófisis xifoides; 12 pares de costillas (7 verdaderas vértebro-esternales, 3 falsas vértebro-condrales y 2 flotantes vértebro-libres); 12 vértebras torácicas con sus fositas costales y la cintura pélvica articulada.",
+            extraText: "Según Tortora 13ª ed. (Capítulo 7, págs. 230-234), las costillas se unen al esternón a través de los cartílagos costales de tejido hialino, lo que le confiere a la jaula torácica una elasticidad vital para expandirse en sentido anteroposterior y transversal durante la inspiración activa regulada por el nervio frénico.",
+            structures: [
+              { name: "Esternón", type: "Hueso plano axial", detail: "Punto de referencia del ángulo de Louis (esternal) a nivel del segundo cartílago costal y bifurcación traqueal (carina)." },
+              { name: "Costillas Flotantes (11ª y 12ª)", type: "Hueso plano", detail: "No se unen anterior ni indirectamente al esternón; sus extremos libres anteriores protegen los polos inferiores de los riñones." },
+              { name: "Vértebras Torácicas (T1-T12)", type: "Esqueleto axial", detail: "Poseen apófisis espinosas largas y dirigidas oblicuamente hacia abajo, y fositas costales en cuerpo y apófisis transversas." },
+              { name: "Cintura Pélvica", type: "Esqueleto apendicular", detail: "Transfiere el peso del esqueleto axial hacia los fémures; anillo óseo indeformable en el adulto." }
+            ],
+            clinical: "Tórax en embudo (pectus excavatum) que comprime las cámaras cardíacas, tórax en quilla (pectus carinatum) y fracturas de esternón por impacto automovilístico con contusión miocárdica (Tortora pág. 235).",
+            svgType: "skeleton_full"
+          },
+          {
+            id: "tronco-ligamentos-huesos",
+            mainTitle: "TRONCO",
+            subtitle: "Ligamentos y huesos",
+            tag: "Tronco",
+            description: "Aparato ligamentario y articulaciones del tronco: Articulaciones sinoviales costovertebrales, costotransversas, sacroilíacas, y los potentes ligamentos longitudinal anterior, posterior, ligamentos amarillos (ricos en elastina) y ligamentos supraespinosos.",
+            extraText: "Tortora 13ª ed. (Capítulo 9, págs. 288-295) describe el ligamento amarillo como una estructura elástica que conecta las láminas de vértebras adyacentes, ayudando a preservar las curvaturas normales de la columna vertebral y devolviendo la columna a su postura erguida tras la flexión.",
+            structures: [
+              { name: "Ligamento Longitudinal Anterior", type: "Ligamento vertebral", detail: "Se extiende a lo largo de las caras anteriores de todos los cuerpos vertebrales desde el atlas hasta el sacro; impide la hiperextensión." },
+              { name: "Ligamento Sacroilíaco Anterior y Posterior", type: "Ligamento de carga", detail: "Entre los más potentes del cuerpo humano; bloquea la rotación axial del sacro dentro del anillo pelviano." },
+              { name: "Ligamentos Amarillos (Flava)", type: "Tejido elástico denso", detail: "Se atraviesan con la aguja durante la punción lumbar o anestesia epidural." },
+              { name: "Cartílagos Costales", type: "Cartílago hialino", detail: "Aportan flexibilidad durante maniobras de reanimación cardiopulmonar (RCP)." }
+            ],
+            clinical: "Espondilitis anquilosante con osificación de ligamentos longitudinales ('columna en caña de bambú'), latigazo cervical traumático con rotura del ligamento longitudinal anterior y espondilolistesis (Tortora pág. 296).",
+            svgType: "ligaments_and_bones"
+          },
+          {
+            id: "columna-vertebral",
+            mainTitle: "COLUMNA VERTEBRAL",
+            subtitle: "26 vértebras y discos",
+            tag: "Columna",
+            description: "Columna raquídea compuesta por 7 vértebras cervicales, 12 torácicas, 5 lumbares, el hueso sacro (5 vértebras fusionadas) y el cóccix (4 vértebras fusionadas). Posee cuatro curvaturas normales: dos cóncavas anteriores (lordosis cervical y lumbar) y dos convexas anteriores (cifosis torácica y sacra).",
+            extraText: "En Tortora 13ª ed. (Capítulo 7, págs. 222-229), los discos intervertebrales representan el 25% de la altura total de la columna vertebral. Cada disco consta de un anillo fibroso externo de fibrocartílago y un núcleo pulposo interno de sustancia gelatinosa rica en ácido hialurónico y agua.",
+            structures: [
+              { name: "Atlas (C1) y Axis (C2)", type: "Vértebras atípicas", detail: "El atlas carece de cuerpo y apófisis espinosa; el axis posee la apófisis odontoides que actúa como pivote para la rotación cefálica del 'no'." },
+              { name: "Vértebras Lumbares (L1-L5)", type: "Vértebras de carga", detail: "Cuerpos vertebrales arriñonados muy voluminosos y apófisis espinosas cuadriláteras horizontales adaptadas para soportar el peso corporal." },
+              { name: "Hueso Sacro", type: "Hueso fusionado", detail: "Aloja el conducto sacro y los agujeros sacros anteriores y posteriores para la salida de las ramas de los nervios raquídeos sacros." },
+              { name: "Cóccix", type: "Vestigio caudal", detail: "Punto de inserción para el músculo elevador del ano en el piso pelviano." }
+            ],
+            clinical: "Hernia discal L4-L5 o L5-S1 con ciatalgia irradiada a la cara posterior del muslo y pantorrilla. Escoliosis idiopática, hiperlordosis lumbar del embarazo e hiperxifosis senil por osteoporosis (Tortora pág. 236).",
+            svgType: "spine"
+          },
+          {
+            id: "pelvis",
+            mainTitle: "PELVIS",
+            subtitle: "Cintura pélvica",
+            tag: "Pelvis",
+            description: "Anillo óseo formado por la unión anterior de los dos huesos coxales en la sínfisis púbica y su unión posterior con el hueso sacro en las articulaciones sacroilíacas. Cada hueso coxal resulta de la fusión trirradiada del ilion, isquion y pubis en el fondo del acetábulo.",
+            extraText: "Tortora 13ª ed. (Capítulo 8, págs. 254-257, Cuadro 8.1) detalla las diferencias entre la pelvis femenina y masculina: La pelvis femenina es más ancha, liviana y poco profunda; el estrecho superior es ovalado o redondeado; el ángulo subpubiano es mayor de 90° (en el hombre es agudo, menor de 90°); y las espinas ciáticas están más evertidas para facilitar el paso de la cabeza fetal en el parto.",
+            structures: [
+              { name: "Hueso Ilion", type: "Hueso coxal superior", detail: "Presenta la cresta ilíaca, la espina ilíaca anterosuperior (palpable), la fosa ilíaca interna y la superficie auricular para el sacro." },
+              { name: "Isquion", type: "Hueso coxal posteroinferior", detail: "Su tuberosidad isquiática soporta el peso al sentarse e inserta los músculos isquiotibiales (bíceps femoral, semitendinoso y semimembranoso)." },
+              { name: "Pubis", type: "Hueso coxal anteroinferior", detail: "Presenta la rama superior e inferior y el cuerpo que se une al contralateral por un disco de fibrocartílago en la sínfisis púbica." },
+              { name: "Acetábulo", type: "Cavidad cotiloidea", detail: "Superficie semilunar articular para la cabeza del fémur (articulación coxofemoral enartrosis)." }
+            ],
+            clinical: "Fracturas de pelvis de alta energía en accidentes viales con laceración de plexos venosos presacros y shock hipovolémico. Diástasis de la sínfisis púbica y pelvimetría obstétrica en estrechez pélvica (Tortora pág. 258).",
+            svgType: "pelvis"
+          }
+        ]
+      },
+      cabeza: {
+        title: "Cabeza (Neurocráneo y Viscerocráneo)",
+        subtitle: "Tortora 13ª Edición • Capítulos 7 y 11 (Cráneo y músculos de la expresión facial y masticación)",
+        cards: [
+          {
+            id: "craneo-oseo",
+            mainTitle: "CRÁNEO",
+            subtitle: "Huesos craneales y faciales",
+            tag: "Cabeza",
+            description: "Armazón óseo de 22 huesos dividido en Neurocráneo (8 huesos que encierran el encéfalo: frontal, 2 parietales, 2 temporales, occipital, esfenoides y etmoides) y Viscerocráneo o esqueleto facial (14 huesos: 2 nasales, 2 maxilares, 2 cigomáticos o malares, mandíbula, 2 lagrimales, 2 palatinos, 2 cornetes inferiores y vómer).",
+            extraText: "Tortora 13ª ed. (Capítulo 7, págs. 200-218) destaca el hueso esfenoides como la 'llave del piso del cráneo' porque articula con todos los demás huesos craneales, albergando la silla turca donde descansa la glándula hipófisis. El hueso etmoides contiene la apófisis crista galli y la lámina cribosa con agujeros olfatorios por donde cruza el I par craneal.",
+            structures: [
+              { name: "Hueso Occipital", type: "Neurocráneo", detail: "Presenta el foramen magno por donde el bulbo raquídeo se continúa con la médula espinal y cóndilos que articulan con el atlas." },
+              { name: "Hueso Temporal", type: "Neurocráneo", detail: "Aloja el oído medio e interno en su porción petrosa (peñasco); conducto carotídeo y fosa mandibular para la ATM." },
+              { name: "Mandíbula", type: "Viscerocráneo", detail: "Único hueso craneofacial móvil; cuerpo mandibular con alvéolos dentarios y apófisis condilares que articulan con el temporal." },
+              { name: "Suturas Craneales", type: "Sinartrosis fibrosa", detail: "Sutura coronal (frontal/parietales), sagital (entre parietales), lambdoidea (parietales/occipital) y escamosa (temporal/parietal)." }
+            ],
+            clinical: "Fracturas de base de cráneo con signo del mapache y equimosis retroauricular (Signo de Battle); craneosinostosis prematura en lactantes y neuralgias del trigémino (Tortora pág. 219).",
+            svgType: "skull"
+          },
+          {
+            id: "musculos-faciales",
+            mainTitle: "CABEZA",
+            subtitle: "Músculos de la mímica y masticación",
+            tag: "Cabeza",
+            description: "Músculos de la expresión facial (cutáneos) inervados por las ramas del nervio facial (VII par craneal) que se insertan en la dermis, y músculos masticadores derivados del primer arco branquial inervados por el nervio mandibular (V3, trigémino).",
+            extraText: "En Tortora 13ª ed. (Capítulo 11, págs. 344-350), se explican los 4 pares de músculos masticadores principales: temporal, masetero, pterigoideo medial y pterigoideo lateral (único que desciende la mandíbula abriendo la boca y realiza diducción lateral).",
+            structures: [
+              { name: "Músculo Masetero", type: "Masticador", detail: "El músculo más potente por centímetro cuadrado de sección; eleva la mandíbula cerrando la boca con gran fuerza de mordida." },
+              { name: "Músculo Temporal", type: "Masticador", detail: "En fosa temporal; eleva y retrae (propulsión hacia atrás) la mandíbula." },
+              { name: "Orbicular del Ojo", type: "Mímica facial", detail: "Porción palpebral (parpadeo suave) y porción orbitaria (cierre forzado protector de párpados)." },
+              { name: "Buccinador", type: "Músculo de la mejilla", detail: "Atravesado por el conducto parotídeo (de Stenon); permite silbar, soplar y mantiene el bolo alimenticio sobre los molares." }
+            ],
+            clinical: "Parálisis de Bell (parálisis facial periférica idiopática por inflamación del VII par en el conducto de Falopio) con asimetría facial, lagoftalmos y desviación de la comisura (Tortora pág. 351).",
+            svgType: "facial_muscles"
+          }
+        ]
+      },
+      miembro_superior: {
+        title: "Miembro Superior (Hombro, Brazo, Antebrazo y Mano)",
+        subtitle: "Tortora 13ª Edición • Capítulos 8 y 11 (Esqueleto apendicular superior y músculos apendiculares)",
+        cards: [
+          {
+            id: "cintura-escapular-humero",
+            mainTitle: "HOMBRO Y BRAZO",
+            subtitle: "Clavícula, escápula y húmero",
+            tag: "Miembro Superior",
+            description: "Cintura escapular (clavícula anterior y escápula posterior) que sostiene y articula libremente al miembro superior con el esternón axial, y el húmero, hueso largo del brazo con cabeza semiesférica articular, cuello quirúrgico y diáfisis cilíndrica.",
+            extraText: "Tortora 13ª ed. (Capítulo 8, págs. 242-246) recalca que la articulación glenohumeral es la más móvil del cuerpo humano (enartrosis sinovial) pero a costa de una reducida estabilidad ósea, dependiendo críticamente del manguito de los rotadores (supraespinoso, infraespinoso, redondo menor y subescapular).",
+            structures: [
+              { name: "Clavícula", type: "Hueso largo en S", detail: "Extremo esternal que articula con el manubrio y extremo acromial plano que articula con la escápula; actúa como tirante mecánico." },
+              { name: "Escápula (Omóplato)", type: "Hueso plano triangular", detail: "Presenta la espina escapular que culmina en el acromion, la apófisis coracoides y la cavidad glenoidea con su rodete o labrum fibrocartilaginoso." },
+              { name: "Húmero", type: "Hueso largo del brazo", detail: "Cuello anatómico proximal y cuello quirúrgico distal a los tubérculos mayor y menor (sitio frecuente de fracturas en ancianos)." },
+              { name: "Manguito de los Rotadores", type: "Complejo tendinoso", detail: "Sus 4 tendones abrazan íntimamente la cápsula articular sujetando la cabeza humeral contra la cavidad glenoidea." }
+            ],
+            clinical: "Tendinitis y rotura del tendón del supraespinoso por pinzamiento subacromial. Luxación anterior traumática glenohumeral con riesgo de lesión del nervio axilar/circunflejo (Tortora pág. 247).",
+            svgType: "arm_bones"
+          },
+          {
+            id: "antebrazo-mano",
+            mainTitle: "ANTEBRAZO Y MANO",
+            subtitle: "Radio, cúbito y 27 huesos de la mano",
+            tag: "Miembro Superior",
+            description: "Esqueleto del antebrazo formado por el radio lateral y el cúbito medial conectados por una membrana interósea que permite los movimientos de pronación y supinación, y los 27 huesos de la mano: 8 carpos, 5 metacarpos y 14 falanges digitales.",
+            extraText: "En Tortora 13ª ed. (Capítulo 8, págs. 246-252), los 8 huesos del carpo se organizan en dos hileras: Hilera proximal (de lateral a medial: Escafoides, Semilunar, Piramidal y Pisiforme) e Hilera distal (Trapecio, Trapezoide, Grande [el mayor] y Ganchoso con su apófisis unciforme).",
+            structures: [
+              { name: "Radio", type: "Hueso del antebrazo", detail: "Cabeza cilíndrica proximal que rota sobre el cúbito y epífisis distal ensanchada con la apófisis estiloides que articula con escafoides y semilunar." },
+              { name: "Cúbito (Ulna)", type: "Hueso del antebrazo", detail: "Extremo proximal masivo con el olécranon (saliente del codo) y la apófisis coronoides que forman la articulación troclear con la tróclea humeral." },
+              { name: "Túnel Carpiano", type: "Conducto osteofibroso", detail: "Limitado dorsalmente por los carpos y anteriormente por el retináculo flexor; da paso a 9 tendones flexores y al nervio mediano." },
+              { name: "Metacarpos y Falanges", type: "Huesos de la mano", detail: "I al V metacarpo; el pulgar posee solo 2 falanges (proximal y distal) mientras que los dedos II al V tienen 3 falanges." }
+            ],
+            clinical: "Síndrome del túnel carpiano por compresión del nervio mediano con atrofia tenar y disestesias palmares; fractura de Colles del radio distal ('en dorso de tenedor') y fractura de escafoides con necrosis avascular (Tortora pág. 253).",
+            svgType: "forearm_hand"
+          }
+        ]
+      },
+      miembro_inferior: {
+        title: "Miembro Inferior (Muslo, Pierna y Pie)",
+        subtitle: "Tortora 13ª Edición • Capítulos 8 y 11 (Esqueleto apendicular inferior y musculatura locomotora)",
+        cards: [
+          {
+            id: "femur-rodilla",
+            mainTitle: "MUSLO Y RODILLA",
+            subtitle: "Fémur, rótula y aparato extensor",
+            tag: "Miembro Inferior",
+            description: "El fémur es el hueso más largo, pesado y fuerte del esqueleto humano (soporta cargas axiales de hasta 1000 kg). Conecta la pelvis con la tibia y rótula en la articulación sinovial femorotibial y femororrotuliana de la rodilla.",
+            extraText: "Tortora 13ª ed. (Capítulo 8 y 9, págs. 258-262 y 300-305) expone la anatomía de la rodilla como la articulación compuesta más compleja del cuerpo: contiene dos meniscos de fibrocartílago (medial en 'C' y lateral en 'O') para amortiguación y los ligamentos cruzados anterior (LCA) y posterior (LCP).",
+            structures: [
+              { name: "Cabeza y Cuello Femoral", type: "Epífisis proximal", detail: "Cabeza esférica que encaja en el acetábulo; cuello anatómico angulado a 125° respecto a la diáfisis para optimizar la marcha bípeda." },
+              { name: "Trocánteres Mayor y Menor", type: "Salientes de inserción", detail: "Puntos de inserción para los potentes glúteos medio y menor (mayor) y músculo iliopsoas/psoasilíaco (menor)." },
+              { name: "Rótula (Patela)", type: "Hueso sesamoideo", detail: "Desarrollado en el espesor del tendón del cuádriceps; protege la articulación y aumenta el brazo de palanca extensor de la rodilla." },
+              { name: "Ligamento Cruzado Anterior (LCA)", type: "Ligamento intrínseco", detail: "Impide el desplazamiento anterior de la tibia sobre el fémur y la hiperextensión de la rodilla." }
+            ],
+            clinical: "Fractura de cadera (cuello de fémur o pertrocantérea) en adultos mayores osteoporóticos; rotura del ligamento cruzado anterior (Signo del cajón anterior positivo) y triada desgraciada de O'Donoghue (Tortora pág. 306).",
+            svgType: "femur_knee"
+          },
+          {
+            id: "pierna-pie",
+            mainTitle: "PIERNA Y PIE",
+            subtitle: "Tibia, peroné y 26 huesos del pie",
+            tag: "Miembro Inferior",
+            description: "La tibia (medial, transmite todo el peso del fémur al pie) y el peroné o fíbula (lateral, estabilizador de inserciones musculares), articulados distalmente en la articulación talocrural del tobillo con el astrágalo, más los 26 huesos del pie adaptados para bipedestación.",
+            extraText: "Según Tortora 13ª ed. (Capítulo 8, págs. 262-267), los 26 huesos del pie se distribuyen en 7 tarsos: Calcáneo (el mayor, talón óseo), Astrágalo (tróclea de soporte), Navicular (escafoides), Cuboides y 3 Cuñas (cuneiformes medial, intermedio y lateral), 5 metatarsianos y 14 falanges digitales.",
+            structures: [
+              { name: "Tibia", type: "Hueso largo de carga", detail: "Meseta tibial con cóndilos que reciben los meniscos; tuberosidad anterior de la tibia donde se inserta el ligamento rotuliano y maléolo medial." },
+              { name: "Peroné (Fíbula)", type: "Hueso largo lateral", detail: "No articula con el fémur ni soporta peso directo; su extremo distal conforma el maléolo lateral que estabiliza el tobillo." },
+              { name: "Arcos del Pie", type: "Arquitectura elástica", detail: "Arco longitudinal medial (el más alto), arco longitudinal lateral y arco transverso; absorben impactos y propulsan la marcha." },
+              { name: "Tendón de Aquiles (Calcáneo)", type: "Tendón conjunto", detail: "Une los vientres de los gastrocnemios (gemelos) y sóleo (tríceps sural) a la tuberosidad del calcáneo." }
+            ],
+            clinical: "Esguince de tobillo por inversión forzada con desgarro del ligamento peroneoastragalino anterior (LPAA). Pie plano (pérdida del arco longitudinal medial) y fractura de Jones de la base del 5° metatarsiano (Tortora pág. 268).",
+            svgType: "leg_foot"
+          }
+        ]
+      }
+    };
+
+    let activeRegionKey = 'tronco';
+    let activeCardPlane = 'anterior';
+
+    function setCardPlane(plane) {
+      activeCardPlane = plane;
+      ['anterior', 'posterior', 'seccion'].forEach(p => {
+        const btn = document.getElementById(`btnPlane_${p}`);
+        if (p === plane) {
+          btn.className = "px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-xs";
+        } else {
+          btn.className = "px-2.5 py-1 rounded-lg text-slate-300 hover:text-white text-xs";
+        }
+      });
+      renderRegionalView();
+    }
+
+    function renderRegionalView() {
+      const reg = regionalData[activeRegionKey];
+      document.getElementById('regionTitle').innerText = reg.title;
+      document.getElementById('regionSubtitle').innerText = reg.subtitle;
+
+      // Update Pill selector
+      ['cabeza', 'tronco', 'miembro_superior', 'miembro_inferior'].forEach(r => {
+        const btn = document.getElementById(`btnRegion_${r}`);
+        const circle = btn.querySelector('div');
+        const text = btn.querySelector('span');
+        const iconSvg = circle.querySelector('svg');
+
+        if (r === activeRegionKey) {
+          circle.className = "w-14 h-14 rounded-full bg-white shadow-xl shadow-white/30 border-2 border-white flex items-center justify-center transition-all scale-105";
+          text.className = "text-xs font-bold text-white tracking-wide";
+          iconSvg.className = "w-8 h-8 text-slate-900";
+        } else {
+          circle.className = "w-14 h-14 rounded-full bg-slate-600/80 border-2 border-transparent flex items-center justify-center transition-all hover:bg-slate-500";
+          text.className = "text-xs font-semibold text-slate-300 group-hover:text-white tracking-wide";
+          iconSvg.className = "w-8 h-8 text-slate-300 group-hover:text-white";
+        }
+      });
+
+      const container = document.getElementById('regionalCardsGrid');
+      container.innerHTML = '';
+
+      reg.cards.forEach(card => {
+        const el = document.createElement('div');
+        el.className = "atlas-card rounded-2xl overflow-hidden shadow-2xl flex flex-col cursor-pointer select-none border border-white/5";
+        
+        let planeBadge = "Anterior";
+        if (activeCardPlane === 'posterior') planeBadge = "Posterior";
+        if (activeCardPlane === 'seccion') planeBadge = "Sección";
+
+        el.innerHTML = `
+          <div class="card-render h-64 flex items-center justify-center p-2 relative">
+            <span class="plane-badge">${planeBadge}</span>
+            <div style="position:relative;z-index:2;width:100%;height:100%;display:flex;align-items:center;justify-content:center">
+              ${generateCardSVG(card.svgType, activeCardPlane)}
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="card-footer-title">${card.mainTitle}</div>
+            <div class="card-footer-sub">${card.subtitle}</div>
+          </div>
+        `;
+
+        el.onclick = () => openRegionalDetailModal(card);
+        container.appendChild(el);
+      });
+    }
+
+    function generateCardSVG(type, plane = 'anterior') {
+      const isPosterior = plane === 'posterior';
+      const isSeccion = plane === 'seccion';
+
+      /* ── TASTE SKILL: Paleta anatómica real (referencia imagen 3D) ──
+         muscles  → #c0392b / #e57373 (rojo-salmón)
+         bones    → #d4c5a0 / #e8dfc0 (marfil / crema)
+         cartilage→ #b8cce4 (azul pálido)
+         viscera  → #e59c45 / #d4a843 (naranja-ámbar intestinos)
+         vessels arteries → #c0392b
+         vessels veins    → #2980b9 / #5dade2
+         background       → radial dark studio (card-render CSS)
+      ────────────────────────────────────────────────────────────── */
+
+      if (type === "muscles_and_bones") {
+        return `
+          <svg viewBox="0 0 200 240" class="w-full h-full" style="filter:drop-shadow(0 8px 24px rgba(0,0,0,0.6))">
+            <defs>
+              <radialGradient id="mgMuscle" cx="40%" cy="30%" r="60%">
+                <stop offset="0%" stop-color="#e57373"/>
+                <stop offset="100%" stop-color="#8b1a1a"/>
+              </radialGradient>
+              <radialGradient id="mgBone" cx="50%" cy="20%" r="70%">
+                <stop offset="0%" stop-color="#f0e8d0"/>
+                <stop offset="100%" stop-color="#b5a882"/>
+              </radialGradient>
+            </defs>
+            <!-- Columna vertebral -->
+            <line x1="100" y1="22" x2="100" y2="210" stroke="#c8b88a" stroke-width="5" stroke-linecap="round"/>
+            <!-- Costillas derechas (hueso marfil) -->
+            <path d="M102 55 Q138 48 162 65" stroke="url(#mgBone)" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M102 72 Q142 64 168 83" stroke="url(#mgBone)" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M102 89 Q144 80 172 100" stroke="url(#mgBone)" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M102 106 Q142 98 168 118" stroke="url(#mgBone)" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M102 122 Q138 115 160 135" stroke="url(#mgBone)" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <!-- Esternón -->
+            <rect x="88" y="48" width="14" height="92" rx="5" fill="#d4c5a0" stroke="#b5a882" stroke-width="1.5"/>
+            <!-- Músculo pectoral izquierdo (rojo-salmón) -->
+            <path d="M98 48 Q68 42 44 60 L40 90 Q68 78 98 85 Z" fill="url(#mgMuscle)" stroke="#8b1a1a" stroke-width="1"/>
+            <!-- Fibras musculares del pectoral -->
+            <path d="M48 62 Q72 70 96 74 M44 72 Q70 78 96 80" stroke="#f28b8b" stroke-width="0.8" fill="none" opacity="0.7"/>
+            <!-- Recto abdominal izquierdo -->
+            <rect x="72" y="92" width="24" height="20" rx="5" fill="url(#mgMuscle)" stroke="#8b1a1a" stroke-width="1"/>
+            <rect x="72" y="116" width="24" height="20" rx="5" fill="url(#mgMuscle)" stroke="#8b1a1a" stroke-width="1"/>
+            <rect x="72" y="140" width="24" height="22" rx="5" fill="url(#mgMuscle)" stroke="#8b1a1a" stroke-width="1"/>
+            <!-- Línea alba (tendón central) -->
+            <line x1="84" y1="92" x2="84" y2="162" stroke="#f5deb3" stroke-width="1.5" opacity="0.9"/>
+            <!-- Vena/arteria (vasos visibles) -->
+            <path d="M88 155 Q84 175 82 200" stroke="#2980b9" stroke-width="2" fill="none" opacity="0.8" stroke-linecap="round"/>
+            <path d="M112 150 Q116 170 118 198" stroke="#c0392b" stroke-width="2" fill="none" opacity="0.8" stroke-linecap="round"/>
+            <!-- Pelvis marfil -->
+            <path d="M55 185 Q78 170 100 178 Q122 170 145 185 Q140 218 100 215 Q60 218 55 185 Z" fill="#d4c5a0" stroke="#b5a882" stroke-width="2"/>
+            ${isSeccion ? '<line x1="18" y1="125" x2="182" y2="125" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5,3" opacity="0.9"/>' : ''}
+          </svg>
+        `;
+      } else if (type === "skeleton_full") {
+        return `
+          <svg viewBox="0 0 200 240" class="w-full h-full" style="filter:drop-shadow(0 8px 24px rgba(0,0,0,0.6))">
+            <defs>
+              <linearGradient id="boneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f0e8d0"/>
+                <stop offset="100%" stop-color="#c4b08a"/>
+              </linearGradient>
+            </defs>
+            <!-- Columna -->
+            <line x1="100" y1="22" x2="100" y2="208" stroke="#c8b88a" stroke-width="${isPosterior ? '8' : '6'}" stroke-linecap="round"/>
+            ${isPosterior ? '' : '<rect x="88" y="47" width="24" height="90" rx="6" fill="#d4c5a0" stroke="#b5a882" stroke-width="1.5"/>'}
+            <!-- Costillas bilaterales -->
+            <path d="M98 52 Q62 44 36 68 M102 52 Q138 44 164 68" stroke="url(#boneGrad)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <path d="M98 70 Q58 60 30 88 M102 70 Q142 60 170 88" stroke="url(#boneGrad)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <path d="M98 88 Q52 78 28 108 M102 88 Q148 78 172 108" stroke="url(#boneGrad)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <path d="M98 106 Q52 98 32 128 M102 106 Q148 98 168 128" stroke="url(#boneGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M98 123 Q58 117 42 145 M102 123 Q142 117 158 145" stroke="url(#boneGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <!-- Pelvis completa -->
+            <path d="M48 183 Q76 162 100 175 Q124 162 152 183 Q148 222 100 218 Q52 222 48 183 Z" fill="url(#boneGrad)" stroke="#b5a882" stroke-width="2.5"/>
+            <ellipse cx="76" cy="197" rx="12" ry="15" fill="#c4b08a"/>
+            <ellipse cx="124" cy="197" rx="12" ry="15" fill="#c4b08a"/>
+          </svg>
+        `;
+      } else if (type === "ligaments_and_bones") {
+        return `
+          <svg viewBox="0 0 200 240" class="w-full h-full" style="filter:drop-shadow(0 8px 24px rgba(0,0,0,0.6))">
+            <!-- Columna -->
+            <line x1="100" y1="22" x2="100" y2="208" stroke="#c8b88a" stroke-width="6" stroke-linecap="round"/>
+            <!-- Ligamento longitudinal (azul) -->
+            <rect x="96" y="22" width="8" height="186" rx="3" fill="#5dade2" opacity="0.5"/>
+            <!-- Costillas con ligamentos en azul -->
+            <path d="M98 55 Q62 46 36 68 M102 55 Q138 46 164 68" stroke="#d4c5a0" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <path d="M98 73 Q58 62 30 88 M102 73 Q142 62 170 88" stroke="#d4c5a0" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <path d="M98 92 Q52 80 28 108 M102 92 Q148 80 172 108" stroke="#d4c5a0" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <!-- Ligamentos intercostales (azul) -->
+            <path d="M62 56 L58 73 M68 48 L62 62 M140 56 L144 73 M132 48 L138 62" stroke="#3498db" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M48 68 L44 88 M38 88 L35 108 M152 68 L156 88 M162 88 L165 108" stroke="#3498db" stroke-width="3" stroke-linecap="round"/>
+            <!-- Pelvis -->
+            <path d="M48 183 Q76 162 100 175 Q124 162 152 183 Q148 222 100 218 Q52 222 48 183 Z" fill="#d4c5a0" stroke="#b5a882" stroke-width="2"/>
+            <!-- Ligamentos pélvicos -->
+            <path d="M74 177 L96 188 M126 177 L104 188" stroke="#2980b9" stroke-width="3" opacity="0.9"/>
+          </svg>
+        `;
+      } else if (type === "spine") {
+        return `
+          <svg viewBox="0 0 100 240" class="w-full h-full" style="filter:drop-shadow(0 8px 24px rgba(0,0,0,0.6))">
+            <defs>
+              <linearGradient id="spGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#e8dfc0"/>
+                <stop offset="50%" stop-color="#f0e8d0"/>
+                <stop offset="100%" stop-color="#c8b88a"/>
+              </linearGradient>
+            </defs>
+            <!-- Discos intervertebrales (azul pálido) alternados con vértebras -->
+            <g>
+              <!-- Atlas C1 -->
+              <ellipse cx="50" cy="23" rx="10" ry="4" fill="#b8cce4" stroke="#7ba3c8" stroke-width="1"/>
+              <!-- Vértebras cervicales C1-C7 -->
+              <rect x="41" y="27" width="18" height="7" rx="2" fill="url(#spGrad)" stroke="#b5a882" stroke-width="1"/>
+              <ellipse cx="50" cy="35" rx="8" ry="2.5" fill="#b8cce4" stroke="#7ba3c8" stroke-width="0.8"/>
+              <rect x="40" y="38" width="20" height="7" rx="2" fill="url(#spGrad)" stroke="#b5a882" stroke-width="1"/>
+              <ellipse cx="50" cy="46" rx="8" ry="2.5" fill="#b8cce4" stroke="#7ba3c8" stroke-width="0.8"/>
+              <rect x="39" y="49" width="22" height="8" rx="2" fill="url(#spGrad)" stroke="#b5a882" stroke-width="1"/>
+              <ellipse cx="50" cy="58" rx="9" ry="2.5" fill="#b8cce4" stroke="#7ba3c8" stroke-width="0.8"/>
+              <rect x="38" y="61" width="24" height="8" rx="2" fill="url(#spGrad)" stroke="#b5a882" stroke-width="1"/>
+              <!-- Torácicas T1-T12 -->
+              <ellipse cx="50" cy="70" rx="10" ry="2.5" fill="#b8cce4" stroke="#7ba3c8" stroke-width="0.8"/>
+              <rect x="37" y="73" width="26" height="9" rx="2" fill="url(#spGrad)" stroke="#b5a882" stroke-width="1"/>
+              <ellipse cx="50" cy="83" rx="10" ry="3" fill="#b8cce4" stroke="#7ba3c8" stroke-width="0.8"/>
+              <rect x="36" y="86" width="28" height="9" rx="2" fill="url(#spGrad)" stroke="#b5a882" stroke-width="1"/>
+              <ellipse cx="50" cy="96" rx="11" ry="3" fill="#b8cce4" stroke="#7ba3c8" stroke-width="0.8"/>
+              <rect x="35" y="99" width="30" height="10" rx="2" fill="url(#spGrad)" stroke="#b5a882" stroke-width="1"/>
+              <ellipse cx="50" cy="110" rx="11" ry="3" fill="#b8cce4" stroke="#7ba3c8" stroke-width="0.8"/>
+              <rect x="34" y="113" width="32" height="10" rx="2" fill="url(#spGrad)" stroke="#b5a882" stroke-width="1"/>
+              <!-- Lumbares L1-L5 -->
+              <ellipse cx="50" cy="124" rx="12" ry="3.5" fill="#b8cce4" stroke="#7ba3c8" stroke-width="1"/>
+              <rect x="33" y="128" width="34" height="12" rx="3" fill="url(#spGrad)" stroke="#b5a882" stroke-width="1.2"/>
+              <ellipse cx="50" cy="141" rx="13" ry="3.5" fill="#b8cce4" stroke="#7ba3c8" stroke-width="1"/>
+              <rect x="31" y="145" width="38" height="12" rx="3" fill="url(#spGrad)" stroke="#b5a882" stroke-width="1.2"/>
+              <ellipse cx="50" cy="158" rx="14" ry="4" fill="#b8cce4" stroke="#7ba3c8" stroke-width="1"/>
+              <rect x="29" y="162" width="42" height="13" rx="3" fill="url(#spGrad)" stroke="#b5a882" stroke-width="1.5"/>
+              <!-- Sacro -->
+              <path d="M26 177 L74 177 L70 210 L50 220 L30 210 Z" fill="#d4c5a0" stroke="#b5a882" stroke-width="1.5"/>
+              <line x1="38" y1="185" x2="62" y2="185" stroke="#b5a882" stroke-width="1" opacity="0.6"/>
+              <line x1="36" y1="193" x2="64" y2="193" stroke="#b5a882" stroke-width="1" opacity="0.6"/>
+            </g>
+          </svg>
+        `;
+      } else if (type === "pelvis") {
+        return `
+          <svg viewBox="0 0 200 165" class="w-full h-full" style="filter:drop-shadow(0 8px 24px rgba(0,0,0,0.6))">
+            <defs>
+              <radialGradient id="pelGrad" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#f0e8d0"/>
+                <stop offset="100%" stop-color="#b5a882"/>
+              </radialGradient>
+            </defs>
+            <!-- Cuerpo del ilion -->
+            <path d="M28 42 C12 28, 48 12, 82 34 C90 38, 94 50, 100 50 C106 50, 110 38, 118 34 C152 12, 188 28, 172 42 C162 54, 158 80, 162 118 C156 134, 128 150, 112 144 C103 138, 100 122, 100 112 C100 122, 97 138, 88 144 C72 150, 44 134, 38 118 C42 80, 38 54, 28 42 Z" fill="url(#pelGrad)" stroke="#b5a882" stroke-width="2.5"/>
+            <!-- Sacro central -->
+            <path d="M84 36 L116 36 L110 95 L100 108 L90 95 Z" fill="#d4c5a0" stroke="#b5a882" stroke-width="2"/>
+            <!-- Líneas del sacro -->
+            <line x1="90" y1="52" x2="110" y2="52" stroke="#b5a882" stroke-width="1" opacity="0.7"/>
+            <line x1="90" y1="62" x2="110" y2="62" stroke="#b5a882" stroke-width="1" opacity="0.7"/>
+            <line x1="91" y1="72" x2="109" y2="72" stroke="#b5a882" stroke-width="1" opacity="0.7"/>
+            <!-- Acetábulos bilaterales -->
+            <circle cx="66" cy="118" r="16" fill="#c8b88a" stroke="#b5a882" stroke-width="2"/>
+            <circle cx="66" cy="118" r="9" fill="#2c3e50" opacity="0.6"/>
+            <circle cx="134" cy="118" r="16" fill="#c8b88a" stroke="#b5a882" stroke-width="2"/>
+            <circle cx="134" cy="118" r="9" fill="#2c3e50" opacity="0.6"/>
+            <!-- Sínfisis púbica (cartílago azul) -->
+            <rect x="90" y="108" width="20" height="10" rx="3" fill="#b8cce4" stroke="#7ba3c8" stroke-width="1.5"/>
+          </svg>
+        `;
+      } else if (type === "skull") {
+        return `
+          <svg viewBox="0 0 180 200" class="w-full h-full" style="filter:drop-shadow(0 8px 24px rgba(0,0,0,0.6))">
+            <defs>
+              <radialGradient id="skullGrad" cx="45%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#f5efd8"/>
+                <stop offset="100%" stop-color="#b5a882"/>
+              </radialGradient>
+            </defs>
+            <!-- Cráneo (neurocráneo) -->
+            <path d="M90 18 C46 18, 30 56, 30 102 C30 128, 42 144, 54 154 L60 178 L120 178 L126 154 C138 144, 150 128, 150 102 C150 56, 134 18, 90 18 Z" fill="url(#skullGrad)" stroke="#b5a882" stroke-width="2.5"/>
+            <!-- Suturas craneales -->
+            <path d="M90 18 L90 55" stroke="#b5a882" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.7"/>
+            <path d="M55 38 Q90 50 125 38" stroke="#b5a882" stroke-width="1.2" stroke-dasharray="3,2" opacity="0.7"/>
+            <!-- Órbitas -->
+            <ellipse cx="66" cy="104" rx="17" ry="20" fill="#1a2535" stroke="#b5a882" stroke-width="2"/>
+            <ellipse cx="114" cy="104" rx="17" ry="20" fill="#1a2535" stroke="#b5a882" stroke-width="2"/>
+            <!-- Nasion / hueso nasal -->
+            <path d="M90 110 L82 140 L98 140 Z" fill="#c4b08a" stroke="#b5a882" stroke-width="1.5"/>
+            <!-- Maxilar y dientes -->
+            <path d="M62 158 Q90 152 118 158 L116 170 Q90 165 64 170 Z" fill="#d4c5a0" stroke="#b5a882" stroke-width="1.5"/>
+            <path d="M68 162 Q90 158 112 162" stroke="#f0e8d0" stroke-width="1.5" stroke-dasharray="4,2"/>
+          </svg>
+        `;
+      } else {
+        // Miembro genérico (extremidades)
+        return `
+          <svg viewBox="0 0 140 230" class="w-full h-full" style="filter:drop-shadow(0 8px 24px rgba(0,0,0,0.6))">
+            <defs>
+              <linearGradient id="limbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f0e8d0"/>
+                <stop offset="100%" stop-color="#c4b08a"/>
+              </linearGradient>
+              <radialGradient id="musGrad" cx="40%" cy="30%" r="60%">
+                <stop offset="0%" stop-color="#e57373"/>
+                <stop offset="100%" stop-color="#8b1a1a"/>
+              </radialGradient>
+            </defs>
+            <!-- Húmero -->
+            <ellipse cx="70" cy="38" rx="16" ry="12" fill="url(#limbGrad)" stroke="#b5a882" stroke-width="2"/>
+            <rect x="62" y="48" width="16" height="90" rx="7" fill="url(#limbGrad)" stroke="#b5a882" stroke-width="2"/>
+            <!-- Bíceps (músculo) -->
+            <path d="M62 52 Q46 80 50 128 L60 125 Q56 80 66 55 Z" fill="url(#musGrad)" stroke="#8b1a1a" stroke-width="1" opacity="0.9"/>
+            <!-- Tríceps posterior -->
+            <path d="M78 55 Q92 85 88 128 L78 126 Q82 82 74 56 Z" fill="url(#musGrad)" stroke="#8b1a1a" stroke-width="1" opacity="0.8"/>
+            <!-- Articulación del codo -->
+            <ellipse cx="70" cy="140" rx="20" ry="13" fill="url(#limbGrad)" stroke="#b5a882" stroke-width="2"/>
+            <!-- Radio y Cúbito -->
+            <line x1="62" y1="150" x2="58" y2="210" stroke="#d4c5a0" stroke-width="7" stroke-linecap="round"/>
+            <line x1="78" y1="150" x2="82" y2="210" stroke="#d4c5a0" stroke-width="7" stroke-linecap="round"/>
+            <!-- Muñeca y mano -->
+            <rect x="52" y="208" width="36" height="14" rx="5" fill="url(#limbGrad)" stroke="#b5a882" stroke-width="1.5"/>
+          </svg>
+        `;
+      }
+    }
+
+    function openRegionalDetailModal(card) {
+      document.getElementById('regModalRegionBadge').innerText = card.tag;
+      document.getElementById('regModalTitle').innerText = card.mainTitle;
+      document.getElementById('regModalSubtitle').innerText = card.subtitle;
+      document.getElementById('regModalDescription').innerText = card.description;
+      document.getElementById('regModalExtraText').innerText = card.extraText || '';
+      document.getElementById('regModalClinical').innerText = card.clinical;
+
+      document.getElementById('regModalGraphicBox').innerHTML = generateCardSVG(card.svgType, activeCardPlane);
+
+      const grid = document.getElementById('regModalStructuresGrid');
+      grid.innerHTML = '';
+      card.structures.forEach(st => {
+        const item = document.createElement('div');
+        item.className = "bg-slate-950 p-3.5 rounded-xl border border-slate-800";
+        item.innerHTML = `
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-white text-xs">${st.name}</span>
+            <span class="text-[10px] bg-slate-800 text-emerald-400 px-1.5 py-0.5 rounded font-mono">${st.type}</span>
+          </div>
+          <p class="text-slate-300 text-[11px] leading-relaxed">${st.detail}</p>
+        `;
+        grid.appendChild(item);
+      });
+
+      const modal = document.getElementById('regionalDetailModal');
+      modal.classList.remove('hidden');
+      setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    }
+
+    function closeRegionalModal() {
+      const modal = document.getElementById('regionalDetailModal');
+      modal.classList.add('opacity-0');
+      setTimeout(() => modal.classList.add('hidden'), 200);
+    }
+
+    function selectRegion(regionKey) {
+      activeRegionKey = regionKey;
+      renderRegionalView();
+    }
+
+    // =========================================================================
+    // 3. CASOS CLÍNICOS TORTORA 13ª EDICIÓN
+    // =========================================================================
+    const clinicalCasesData = [
+      {
+        id: "caso-1",
+        title: "Caso 1: Paciente de 19 años con polidipsia, poliuria y pérdida de peso",
+        symptoms: "Joven universitario que consulta por sed insaciable (polidipsia), micción excesiva diurna y nocturna (poliuria), apetito voraz con pérdida involuntaria de 7 kg y aliento con olor a frutas (cetoacidosis).",
+        analysis: "Análisis Fisiopatológico: La destrucción autoinmune de las células beta en los islotes pancreáticos de Langerhans impide la síntesis de Insulina. Sin insulina, las células diana no pueden traslocar transportadores GLUT-4, acumulándose glucosa plasmática (>300 mg/dL) que rebasa el umbral renal de reabsorción tubular (180 mg/dL), generando diuresis osmótica.",
+        diagnosis: "Diagnóstico: Diabetes Mellitus Tipo 1 (Tortora 13ª ed. Capítulo 18, págs. 680-682).",
+        solution: "Manejo: Terapia sustitutiva con insulina subcutánea exógena y reposición hidromineral endovenosa."
+      },
+      {
+        id: "caso-2",
+        title: "Caso 2: Paciente de 54 años con debilidad muscular, cálculos renales recurrentes e hipercalcemia",
+        symptoms: "Mujer posmenopáusica con astenia profunda, depresión del sistema nervioso central, dolores óseos difusos y episodios repetidos de cólico nefrítico por litiasis renal de oxalato de calcio.",
+        analysis: "Análisis Fisiopatológico: Un adenoma paratiroideo secreta Paratohormona (PTH) de manera autónoma no regulada. La PTH en exceso sobreestimula a los osteoclastos provocando desmineralización ósea, acelera la reabsorción tubular de calcio y estimula la síntesis de calcitriol, provocando hipercalcemia sostenida (>12.5 mg/dL) y precipitación de sales en la pelvis renal.",
+        diagnosis: "Diagnóstico: Hiperparatiroidismo Primario (Tortora 13ª ed. Capítulos 6 y 18, págs. 675-677).",
+        solution: "Manejo: Paratiroidectomía quirúrgica selectiva del adenoma y monitorización de la calcemia posquirúrgica."
+      },
+      {
+        id: "caso-3",
+        title: "Caso 3: Varón de 62 años fumador con disnea de esfuerzo progresiva y 'tórax en tonel'",
+        symptoms: "Tos matutina productiva de larga data, espiración alargada con labios fruncidos y pérdida progresiva de peso. La radiografía muestra aplanamiento de cúpulas diafragmáticas e hiperclaridad pulmonar bilateral.",
+        analysis: "Análisis Fisiopatológico: El humo del tabaco activa proteasas y elastasas de neutrófilos e inhibe la alfa-1 antitripsina, destruyendo las paredes alveolares elásticas. Esto provoca la confluencia de sacos alveolares en cavidades dilatadas sin retracción elástica, causando colapso bronquiolar espiratorio y atrapamiento aéreo.",
+        diagnosis: "Diagnóstico: Enfisema Pulmonar / EPOC (Tortora 13ª ed. Capítulo 23, págs. 915-917).",
+        solution: "Manejo: Cese absoluto de tabaquismo, broncodilatadores inhalados de acción prolongada (LAMA/LABA) y oxigenoterapia domiciliaria."
+      }
+    ];
+
+    function renderClinicalCases() {
+      const container = document.getElementById('clinicalCasesContainer');
+      container.innerHTML = '';
+      clinicalCasesData.forEach(c => {
+        const item = document.createElement('div');
+        item.className = "bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2";
+        item.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-white text-xs">${c.title}</h4>
+            <span class="text-[10px] bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded font-semibold">Caso Clínico</span>
+          </div>
+          <p class="text-slate-300 text-xs leading-relaxed"><strong>Cuadro Inicial:</strong> ${c.symptoms}</p>
+          <div class="bg-slate-900/90 p-3 rounded-lg border border-slate-800 text-[11px] text-slate-300 leading-relaxed">
+            <span class="text-emerald-400 font-bold">Mecanismo Fisiológico:</span> ${c.analysis}
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs pt-1 border-t border-slate-800/80 gap-1">
+            <span class="text-emerald-400 font-bold">${c.diagnosis}</span>
+            <span class="text-slate-400 text-[11px]">${c.solution}</span>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // 4. DATASET SISTÉMICO Y CONTROLADORES
+    // =========================================================================
+    const systemsData = [
+      {
+        id: "tegumentario", orderNumber: 1, name: "Sistema Tegumentario",
+        themeColor: "#d97706", accentBg: "rgba(217, 119, 6, 0.12)", badgeBorder: "rgba(217, 119, 6, 0.3)",
+        shortDescription: "Forma la cubierta protectora externa del cuerpo y participa en la termorregulación y síntesis de vitamina D.",
+        globalFunctions: ["Protección contra abrasión e invasión microbiana.", "Regulación térmica por sudoración y flujo cutáneo.", "Síntesis de vitamina D con luz UV."],
+        organs: [
+          {
+            id: "epidermis-dermis", name: "Piel (Epidermis y Dermis)", latinName: "Cutis", systemId: "tegumentario", bodyCavity: "sistemico",
+            locationDescription: "Cubre toda la superficie externa (~2 m² en el adulto).",
+            histology: {
+              tissueType: "Epidermis: epitelio plano estratificado queratinizado. Dermis: tejido conectivo denso irregular.",
+              keyCells: [
+                { name: "Queratinocitos (90%)", type: "Estructural", function: "Producen queratina que impermeabiliza." },
+                { name: "Melanocitos (8%)", type: "Pigmentaria", function: "Sintetizan melanina que absorbe luz UV." },
+                { name: "Células de Langerhans", type: "Inmune", function: "Fagocitos activadores de respuesta inmune." },
+                { name: "Células de Merkel", type: "Sensorial", function: "Mecanotáctiles unidas a discos para tacto fino." }
+              ]
+            },
+            physiologicalFunctions: ["Barrera física y química impermeable.", "Aislamiento y amortiguación térmica."],
+            homeostaticRole: "Controla la pérdida de agua y sales; evita shock por deshidratación.",
+            clinicalNotes: "Quemaduras de 1°, 2° y 3° grado; dermatitis atópica y melanoma maligno."
+          }
+        ]
+      },
+      {
+        id: "esqueletico", orderNumber: 2, name: "Sistema Esquelético",
+        themeColor: "#64748b", accentBg: "rgba(100, 116, 139, 0.12)", badgeBorder: "rgba(100, 116, 139, 0.3)",
+        shortDescription: "Marco rígido de 206 huesos que sostiene tejidos blandos, protege órganos vitales y produce células sanguíneas.",
+        globalFunctions: ["Sostén y palanca mecánica locomotora.", "Protección ósea encefálica y cardiotorácica.", "Hematopoyesis en médula ósea roja."],
+        organs: [
+          {
+            id: "craneo-axial", name: "Esqueleto Axial: Cráneo y Columna Vertebral", latinName: "Cranium et Columna vertebralis", systemId: "esqueletico", bodyCavity: "craneal",
+            locationDescription: "Eje central del cuerpo formado por 22 huesos craneofaciales y 26 vértebras.",
+            histology: {
+              tissueType: "Hueso compacto con osteonas (sistemas de Havers) y hueso esponjoso trabecular.",
+              keyCells: [
+                { name: "Osteoblastos", type: "Osteogénica", function: "Sintetizan matriz ósea mineralizada con calcio." },
+                { name: "Osteocitos", type: "Madura", function: "Mantienen la densidad mineral ósea." },
+                { name: "Osteoclastos", type: "Resortiva", function: "Degradan matriz ósea liberando Ca2+ estimulados por PTH." }
+              ]
+            },
+            physiologicalFunctions: ["Protección de encéfalo y médula espinal.", "Soporte axial biomecánico."],
+            homeostaticRole: "Reserva del 99% del calcio corporal.",
+            clinicalNotes: "Osteoporosis, fracturas vertebrales por compresión, hernia discal."
+          }
+        ]
+      },
+      {
+        id: "cardiovascular", orderNumber: 6, name: "Aparato Cardiovascular",
+        themeColor: "#dc2626", accentBg: "rgba(220, 38, 38, 0.12)", badgeBorder: "rgba(220, 38, 38, 0.3)",
+        shortDescription: "Bomba muscular y red vascular cerrada que perfunde sangre con oxígeno y nutrientes a todo el cuerpo.",
+        globalFunctions: ["Bombeo cardíaco continuo (~5 L/min).", "Aporte de O2 y eliminación celular de CO2.", "Mantenimiento de la presión arterial."],
+        organs: [
+          {
+            id: "corazon-valvulas", name: "Corazón y Válvulas Cardíacas", latinName: "Cor", systemId: "cardiovascular", bodyCavity: "toracica",
+            locationDescription: "Mediastino medio torácico apoyado sobre el diafragma.",
+            histology: {
+              tissueType: "Miocardio estriado con discos intercalares y uniones comunicantes GAP.",
+              keyCells: [
+                { name: "Cardiomiocitos", type: "Muscular", function: "Contracción coordinada sincrónica ventricular." },
+                { name: "Células marcapasos SA", type: "Conductora", function: "Generan potenciales de acción espontáneos (60-100 lpm)." }
+              ]
+            },
+            physiologicalFunctions: ["Bomba dual: circuito menor (pulmonar) y circuito mayor (sistémico).", "Flujo unidireccional por válvulas AV y semilunares."],
+            homeostaticRole: "Garantiza la presión de perfusión tisular media (PAM > 65 mmHg).",
+            clinicalNotes: "Infarto agudo de miocardio, insuficiencia cardíaca, arritmias ventriculares."
+          }
+        ]
+      }
+    ];
+
+    const homeostasisLoops = [
+      {
+        id: "presion-arterial", title: "Regulación de la Presión Arterial (Barorreflejo)", variableControlled: "Presión Arterial Media (PAM)",
+        normalRange: "90 - 100 mmHg (~120/80)", feedbackType: "negativo", tortoraRef: "Capítulo 1 y 21: Control cardiovascular",
+        stimulus: "Aumento agudo de la presión arterial (por estrés o sobrecarga)",
+        receptor: { name: "Barorreceptores aórticos y carotídeos", location: "Cayado aórtico y senos carotídeos" },
+        controlCenter: { name: "Centro cardiovascular bulbar", outputSignal: "Aumento de tono parasimpático (nervio vago) y caída de simpático" },
+        effector: { name: "Corazón y arteriolas sistémicas", action: "Disminución de FC y volumen sistólico; vasodilatación arteriolar" },
+        response: "Descenso del gasto cardíaco y de la resistencia vascular periférica, restableciendo la presión normal."
+      },
+      {
+        id: "glucemia", title: "Control de la Glucemia (Eje Insulina / Glucagón)", variableControlled: "Glucosa plasmática",
+        normalRange: "70 - 100 mg/dL (ayuno)", feedbackType: "negativo", tortoraRef: "Capítulo 18: Páncreas endocrino",
+        stimulus: "Hiperglucemia postprandial (>110 mg/dL)",
+        receptor: { name: "Células Beta pancreáticas", location: "Islotes de Langerhans" },
+        controlCenter: { name: "Células Beta", outputSignal: "Secreción de Insulina a la sangre" },
+        effector: { name: "Hepatocitos, adipocitos y miocitos", action: "Apertura de canales GLUT-4 y glucogenogénesis" },
+        response: "Entrada de glucosa al interior celular y descenso de la glucemia al valor fisiológico."
+      }
+    ];
+
+    const quizQuestions = [
+      {
+        id: "q1", systemId: "endocrino", question: "¿Qué plano anatómico divide el cuerpo humano exactamente en dos mitades simétricas derecha e izquierda?",
+        options: ["Plano Frontal", "Plano Mediosagital (Mediano)", "Plano Transversal", "Plano Parasagital"], correctIndex: 1,
+        explanation: "El plano mediosagital o mediano pasa por la línea media dividiendo el cuerpo en mitades derecha e izquierda iguales.",
+        tortoraChapter: "Capítulo 1: Introducción al cuerpo humano (pág. 16)"
+      },
+      {
+        id: "q2", systemId: "urinario", question: "¿En qué región de las 9 divisiones abdominopélvicas se localiza el apéndice vermiforme?",
+        options: ["Hipocondrio Derecho", "Epigastrio", "Fosa Ilíaca Derecha (Inguinal)", "Flanco Izquierdo"], correctIndex: 2,
+        explanation: "El ciego y el apéndice vermiforme residen en la fosa ilíaca derecha (punto de McBurney).",
+        tortoraChapter: "Capítulo 1: Cuadro 1.3 de Regiones Abdominales"
+      }
+    ];
+
+    const flashcards = [
+      { front: "¿Cuáles son los 3 planos anatómicos ortogonales perpendiculares entre sí?", back: "1. Plano Sagital (divide en derecha e izquierda)\n2. Plano Frontal o Coronal (divide en anterior y posterior)\n3. Plano Transversal o Axial (divide en superior e inferior)", tag: "Planos Anatómicos" },
+      { front: "¿Cuál es la diferencia entre Plano Mediosagital y Parasagital?", back: "El mediosagital pasa exactamente por la línea media produciendo mitades simétricas iguales. El parasagital no pasa por el centro y produce mitades desiguales.", tag: "Planos Anatómicos" }
+    ];
+
+    // Global State
+    window.AppState = {
+      systems: systemsData,
+      loops: homeostasisLoops,
+      quiz: quizQuestions,
+      cards: flashcards,
+      activeSystemId: systemsData[0].id,
+      selectedOrgan: systemsData[0].organs[0],
+      activeLoopId: homeostasisLoops[0].id,
+      currentQuizIndex: 0,
+      quizScore: 0,
+      activeModalTab: 'histology',
+      visibleLayers: { esqueleto: true, cardio: true, nervioso: true, respiratorio: true, digestivo: true, urinario: true }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderRegionalView();
+      selectAnatomicalPlane('sagital');
+      renderDirectionalTerms();
+      renderClinicalCases();
+      renderSystemsList();
+      renderActiveSystem();
+      renderHomeostasisView();
+      renderQuizQuestion();
+      renderFlashcards();
+      if (typeof window.updateLiveSimulator === 'function') {
+        window.updateLiveSimulator();
+      }
+    });
+
+    // VIEW SWITCHER
+    function switchView(viewName) {
+      const views = ['Regional', 'Planes', 'Atlas', 'Homeostasis', 'Quiz'];
+      views.forEach(v => {
+        const sec = document.getElementById(`view${v}`);
+        const nav = document.getElementById(`nav${v}`);
+        if (v.toLowerCase() === viewName.toLowerCase()) {
+          sec.classList.remove('hidden');
+          sec.classList.add('flex');
+          nav.className = "px-3 py-1.5 rounded-lg transition-all bg-white text-slate-900 shadow font-bold flex items-center gap-1.5 shrink-0";
+        } else {
+          sec.classList.add('hidden');
+          sec.classList.remove('flex');
+          nav.className = "px-3 py-1.5 rounded-lg transition-all text-slate-300 hover:text-white flex items-center gap-1.5 shrink-0";
+        }
+      });
+    }
+
+    function toggleSidebarMenu() {
+      switchView('planes');
+    }
+
+    // Systemic View Functions
+    function renderSystemsList(searchTerm = '') {
+      const container = document.getElementById('systemsListContainer');
+      container.innerHTML = '';
+      const query = searchTerm.toLowerCase().trim();
+      const filtered = window.AppState.systems.filter(s => {
+        if (!query) return true;
+        return s.name.toLowerCase().includes(query) ||
+               s.organs.some(o => o.name.toLowerCase().includes(query));
+      });
+
+      document.getElementById('organCounterBadge').innerText = `${filtered.length} de 11 sistemas`;
+
+      filtered.forEach(sys => {
+        const isCurrent = sys.id === window.AppState.activeSystemId;
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between group ${
+          isCurrent ? 'bg-slate-800 border-emerald-500/80 shadow-md' : 'bg-slate-900/40 border-slate-700/80 hover:bg-slate-800 hover:border-slate-600'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold" style="background:${sys.accentBg}; color:${sys.themeColor}; border:1px solid ${sys.badgeBorder}">
+              ${sys.orderNumber}
+            </div>
+            <div>
+              <div class="font-semibold text-xs ${isCurrent ? 'text-white' : 'text-slate-300 group-hover:text-white'}">${sys.name}</div>
+              <div class="text-[11px] text-slate-400">${sys.organs.length} componentes clave</div>
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-slate-500 group-hover:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        `;
+        btn.onclick = () => {
+          window.AppState.activeSystemId = sys.id;
+          renderSystemsList(searchTerm);
+          renderActiveSystem();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderActiveSystem() {
+      const current = window.AppState.systems.find(s => s.id === window.AppState.activeSystemId);
+      if (!current) return;
+
+      const headerCard = document.getElementById('systemHeaderCard');
+      headerCard.innerHTML = `
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider" style="background:${current.accentBg}; color:${current.themeColor}; border:1px solid ${current.badgeBorder}">
+            Sistema #${current.orderNumber}
+          </span>
+          <span class="text-xs text-slate-400 font-mono">Tortora Cuadro 1.2</span>
+        </div>
+        <h3 class="text-base font-bold text-white tracking-tight">${current.name}</h3>
+        <p class="text-xs text-slate-300 mt-1 leading-relaxed">${current.shortDescription}</p>
+      `;
+
+      const organsContainer = document.getElementById('organsListContainer');
+      document.getElementById('organsCountBadge').innerText = `${current.organs.length} componentes`;
+      organsContainer.innerHTML = '';
+
+      current.organs.forEach(organ => {
+        const card = document.createElement('div');
+        card.className = "bg-slate-800 border border-slate-700 rounded-xl p-3.5 hover:border-emerald-500/60 transition-all cursor-pointer group";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold text-xs text-white group-hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                <span>${organ.name}</span>
+                <span class="text-[10px] text-slate-400 italic">(${organ.latinName || ''})</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1 line-clamp-2">${organ.locationDescription}</p>
+            </div>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-300 shrink-0 capitalize">${organ.bodyCavity}</span>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-700 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400">Células: ${organ.histology.keyCells.length} tipos</span>
+            <span class="text-emerald-400 font-medium group-hover:translate-x-0.5 transition-transform">Ver ficha completa →</span>
+          </div>
+        `;
+        card.onclick = () => window.openOrganModal(organ);
+        organsContainer.appendChild(card);
+      });
+    }
+
+    function toggleLayer(layerName) {
+      const layers = window.AppState.visibleLayers;
+      layers[layerName] = !layers[layerName];
+      const g = document.getElementById(`layer_${layerName}`);
+      const btn = document.getElementById(`btnLayer_${layerName}`);
+      if (g) g.style.opacity = layers[layerName] ? "1" : "0.08";
+      if (btn) {
+        if (layers[layerName]) btn.classList.remove('opacity-40');
+        else btn.classList.add('opacity-40');
+      }
+    }
+
+    function toggleAllLayers() {
+      const keys = Object.keys(window.AppState.visibleLayers);
+      const allActive = keys.every(k => window.AppState.visibleLayers[k]);
+      keys.forEach(k => {
+        window.AppState.visibleLayers[k] = !allActive;
+        const g = document.getElementById(`layer_${k}`);
+        const btn = document.getElementById(`btnLayer_${k}`);
+        if (g) g.style.opacity = !allActive ? "1" : "0.08";
+        if (btn) {
+          if (!allActive) btn.classList.remove('opacity-40');
+          else btn.classList.add('opacity-40');
+        }
+      });
+    }
+
+    function selectOrganById(organId) {
+      let foundOrgan = null;
+      for (const sys of window.AppState.systems) {
+        const org = sys.organs.find(o => o.id === organId);
+        if (org) {
+          foundOrgan = org;
+          window.AppState.activeSystemId = sys.id;
+          break;
+        }
+      }
+      if (foundOrgan) {
+        renderSystemsList();
+        renderActiveSystem();
+        window.openOrganModal(foundOrgan);
+      }
+    }
+
+    function openOrganModal(organ) {
+      window.AppState.selectedOrgan = organ;
+      const modal = document.getElementById('organModal');
+      const sys = window.AppState.systems.find(s => s.id === organ.systemId);
+
+      document.getElementById('modalTitle').innerText = organ.name;
+      document.getElementById('modalLatinName').innerText = organ.latinName ? `Terminología Anatómica: ${organ.latinName}` : '';
+      
+      const badge = document.getElementById('modalSystemBadge');
+      badge.innerText = sys ? sys.name : organ.systemId;
+      badge.style.background = sys ? sys.accentBg : '#10b98120';
+      badge.style.color = sys ? sys.themeColor : '#10b981';
+      badge.style.border = `1px solid ${sys ? sys.badgeBorder : '#10b98140'}`;
+
+      document.getElementById('modalCavityBadge').innerText = `Cavidad: ${organ.bodyCavity}`;
+
+      window.switchModalTab('histology');
+
+      modal.classList.remove('hidden');
+      setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    }
+
+    function closeOrganModal() {
+      const modal = document.getElementById('organModal');
+      modal.classList.add('opacity-0');
+      setTimeout(() => modal.classList.add('hidden'), 200);
+    }
+
+    function switchModalTab(tabName) {
+      window.AppState.activeModalTab = tabName;
+      const tabs = ['histology', 'physiology', 'homeostasis', 'clinical'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`modalTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (btn) {
+          if (t === tabName) btn.className = "py-2.5 px-3 border-b-2 border-emerald-500 text-emerald-400 font-semibold";
+          else btn.className = "py-2.5 px-3 border-b-2 border-transparent text-slate-400 hover:text-white";
+        }
+      });
+
+      const body = document.getElementById('modalBody');
+      const org = window.AppState.selectedOrgan;
+      if (!org) return;
+
+      if (tabName === 'histology') {
+        body.innerHTML = `
+          <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 mb-3">
+            <span class="text-[11px] font-bold uppercase text-emerald-400 tracking-wider">Tejido & Arquitectura:</span>
+            <p class="text-slate-300 mt-1 leading-relaxed">${org.histology.tissueType}</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-200 mb-2">Células Especializadas (Tortora):</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${org.histology.keyCells.map(c => `
+                <div class="bg-slate-950/80 p-3 rounded-lg border border-slate-800">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-white">${c.name}</span>
+                    <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">${c.type}</span>
+                  </div>
+                  <p class="text-slate-400 text-[11px] mt-1.5 leading-relaxed">${c.function}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (tabName === 'physiology') {
+        body.innerHTML = `
+          <div class="space-y-2">
+            <h4 class="font-bold text-slate-200">Funciones Fisiológicas Clave:</h4>
+            <ul class="space-y-2">
+              ${org.physiologicalFunctions.map(f => `
+                <li class="flex items-start gap-2 bg-slate-950/60 p-2.5 rounded-lg border border-slate-800">
+                  <span class="text-emerald-400 font-bold">✓</span>
+                  <span class="text-slate-300 leading-relaxed">${f}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        `;
+      } else if (tabName === 'homeostasis') {
+        body.innerHTML = `
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex items-center gap-1.5 text-emerald-400 font-bold uppercase tracking-wider text-[11px]">
+              <span>⚖️</span> Papel en el Equilibrio Interno:
+            </div>
+            <p class="text-slate-300 text-xs leading-relaxed">${org.homeostaticRole}</p>
+          </div>
+        `;
+      } else if (tabName === 'clinical') {
+        body.innerHTML = `
+          <div class="bg-rose-950/20 p-4 rounded-xl border border-rose-500/30 space-y-2">
+            <div class="flex items-center gap-1.5 text-rose-400 font-bold uppercase tracking-wider text-[11px]">
+              <span>🩺</span> Correlaciones Clínicas y Desequilibrios:
+            </div>
+            <p class="text-rose-200 text-xs leading-relaxed">${org.clinicalNotes}</p>
+          </div>
+        `;
+      }
+    }
+
+    function renderHomeostasisView() {
+      const grid = document.getElementById('homeoSelectorGrid');
+      grid.innerHTML = '';
+      window.AppState.loops.forEach(loop => {
+        const isCurrent = loop.id === window.AppState.activeLoopId;
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-xl border transition-all cursor-pointer ${
+          isCurrent ? 'bg-slate-850 border-emerald-500 shadow-md' : 'bg-slate-900 border-slate-700 hover:border-slate-600'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] px-2 py-0.5 rounded font-bold uppercase bg-blue-500/10 text-blue-400 border border-blue-500/20">
+              Retroalimentación ${loop.feedbackType}
+            </span>
+            <span class="text-[10px] text-slate-400 font-mono">${loop.normalRange}</span>
+          </div>
+          <h3 class="font-bold text-xs text-white">${loop.title}</h3>
+          <p class="text-[11px] text-slate-400 mt-1 line-clamp-2">${loop.stimulus}</p>
+        `;
+        card.onclick = () => {
+          window.AppState.activeLoopId = loop.id;
+          renderHomeostasisView();
+        };
+        grid.appendChild(card);
+      });
+
+      const activeLoop = window.AppState.loops.find(l => l.id === window.AppState.activeLoopId);
+      if (!activeLoop) return;
+
+      const viz = document.getElementById('activeLoopVisualizer');
+      viz.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-800">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Variable:</span>
+              <span class="text-xs text-white font-semibold">${activeLoop.variableControlled}</span>
+              <span class="text-[11px] text-slate-300 bg-slate-800 px-2 py-0.5 rounded">Valor Normal: ${activeLoop.normalRange}</span>
+            </div>
+            <h3 class="text-lg font-bold text-white mt-1">${activeLoop.title}</h3>
+          </div>
+          <span class="text-xs text-slate-400 italic">${activeLoop.tortoraRef}</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3 pt-2">
+          <div class="bg-slate-950 p-3.5 rounded-xl border border-rose-500/40">
+            <div class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-400 font-bold text-xs flex items-center justify-center mb-2">1</div>
+            <h4 class="font-bold text-xs text-rose-400 uppercase tracking-wide">Estímulo</h4>
+            <p class="text-[11px] text-slate-300 mt-1.5 leading-relaxed">${activeLoop.stimulus}</p>
+          </div>
+          <div class="bg-slate-950 p-3.5 rounded-xl border border-amber-500/40">
+            <div class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 font-bold text-xs flex items-center justify-center mb-2">2</div>
+            <h4 class="font-bold text-xs text-amber-400 uppercase tracking-wide">Receptor</h4>
+            <div class="font-semibold text-white text-[11px] mt-1">${activeLoop.receptor.name}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5">${activeLoop.receptor.location}</p>
+          </div>
+          <div class="bg-slate-950 p-3.5 rounded-xl border border-indigo-500/40">
+            <div class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 font-bold text-xs flex items-center justify-center mb-2">3</div>
+            <h4 class="font-bold text-xs text-indigo-400 uppercase tracking-wide">Centro Integrador</h4>
+            <div class="font-semibold text-white text-[11px] mt-1">${activeLoop.controlCenter.name}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5">${activeLoop.controlCenter.outputSignal}</p>
+          </div>
+          <div class="bg-slate-950 p-3.5 rounded-xl border border-cyan-500/40">
+            <div class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-400 font-bold text-xs flex items-center justify-center mb-2">4</div>
+            <h4 class="font-bold text-xs text-cyan-400 uppercase tracking-wide">Efector</h4>
+            <div class="font-semibold text-white text-[11px] mt-1">${activeLoop.effector.name}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5">${activeLoop.effector.action}</p>
+          </div>
+          <div class="bg-slate-950 p-3.5 rounded-xl border border-emerald-500/40">
+            <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xs flex items-center justify-center mb-2">5</div>
+            <h4 class="font-bold text-xs text-emerald-400 uppercase tracking-wide">Respuesta</h4>
+            <p class="text-[11px] text-emerald-300 mt-1.5 leading-relaxed">${activeLoop.response}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuizQuestion() {
+      const q = window.AppState.quiz[window.AppState.currentQuizIndex];
+      const card = document.getElementById('quizQuestionCard');
+      document.getElementById('quizProgressText').innerText = `Pregunta ${window.AppState.currentQuizIndex + 1} de ${window.AppState.quiz.length}`;
+      document.getElementById('quizScoreText').innerText = `Puntaje: ${window.AppState.quizScore} / ${window.AppState.quiz.length}`;
+
+      card.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">${q.systemId}</span>
+          <span class="text-xs text-slate-400">${q.tortoraChapter}</span>
+        </div>
+        <h3 class="text-base font-bold text-white mt-1 leading-relaxed">${q.question}</h3>
+        <div id="quizOptionsContainer" class="space-y-2 mt-4">
+          ${q.options.map((opt, idx) => `
+            <button onclick="handleSelectAnswer(${idx})" class="w-full text-left p-3 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-800 text-xs text-slate-200 transition-all flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full border border-slate-600 text-[11px] font-bold flex items-center justify-center text-slate-400">${['A', 'B', 'C', 'D'][idx]}</span>
+              <span>${opt}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="quizFeedbackBox" class="hidden mt-4 p-4 rounded-xl border text-xs"></div>
+      `;
+    }
+
+    function handleSelectAnswer(selectedIdx) {
+      const q = window.AppState.quiz[window.AppState.currentQuizIndex];
+      const isCorrect = selectedIdx === q.correctIndex;
+      const feedback = document.getElementById('quizFeedbackBox');
+      const options = document.querySelectorAll('#quizOptionsContainer button');
+
+      options.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correctIndex) btn.className = "w-full text-left p-3 rounded-xl border border-emerald-500 bg-emerald-950/40 text-xs text-emerald-200 flex items-center gap-2 font-semibold";
+        else if (idx === selectedIdx && !isCorrect) btn.className = "w-full text-left p-3 rounded-xl border border-rose-500 bg-rose-950/40 text-xs text-rose-200 flex items-center gap-2 font-semibold";
+      });
+
+      if (isCorrect) {
+        window.AppState.quizScore++;
+        document.getElementById('quizScoreText').innerText = `Puntaje: ${window.AppState.quizScore} / ${window.AppState.quiz.length}`;
+      }
+
+      feedback.className = `mt-4 p-4 rounded-xl border text-xs block ${
+        isCorrect ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200' : 'bg-rose-950/40 border-rose-500/40 text-rose-200'
+      }`;
+      feedback.innerHTML = `
+        <div class="font-bold mb-1">${isCorrect ? '¡Correcto! Respuesta verificada en Tortora.' : 'Respuesta incorrecta.'}</div>
+        <p class="text-slate-300 leading-relaxed">${q.explanation}</p>
+        <div class="mt-3 flex justify-end">
+          <button onclick="nextQuizQuestion()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs">
+            ${window.AppState.currentQuizIndex < window.AppState.quiz.length - 1 ? 'Siguiente Pregunta →' : 'Reiniciar Cuestionario'}
+          </button>
+        </div>
+      `;
+    }
+
+    function nextQuizQuestion() {
+      if (window.AppState.currentQuizIndex < window.AppState.quiz.length - 1) window.AppState.currentQuizIndex++;
+      else { window.AppState.currentQuizIndex = 0; window.AppState.quizScore = 0; }
+      renderQuizQuestion();
+    }
+
+    function renderFlashcards() {
+      const container = document.getElementById('flashcardsContainer');
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+          ${window.AppState.cards.map(c => `
+            <div class="h-48 perspective-1000 cursor-pointer" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+              <div class="card-inner w-full h-full relative transform-style-3d transition-transform duration-500 rounded-2xl shadow-lg border border-slate-700">
+                <div class="absolute inset-0 bg-slate-900 rounded-2xl p-5 flex flex-col justify-between backface-hidden">
+                  <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">${c.tag}</span>
+                  <p class="font-semibold text-sm text-white text-center">${c.front}</p>
+                  <span class="text-[10px] text-slate-400 text-center">Toca para voltear</span>
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-br from-emerald-950 to-slate-900 rounded-2xl p-5 flex flex-col justify-between rotate-y-180 backface-hidden border border-emerald-500/40">
+                  <span class="text-[10px] font-bold text-emerald-300 uppercase tracking-wider">Respuesta Tortora 13ª Ed.</span>
+                  <p class="text-xs text-slate-200 leading-relaxed whitespace-pre-line">${c.back}</p>
+                  <span class="text-[10px] text-emerald-400 text-center">Toca para voltear</span>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function switchStudyMode(mode) {
+      const q = document.getElementById('subviewQuestions');
+      const c = document.getElementById('subviewCases');
+      const f = document.getElementById('subviewFlashcards');
+      const bq = document.getElementById('tabQuizQuestions');
+      const bc = document.getElementById('tabCases');
+      const bf = document.getElementById('tabFlashcards');
+
+      [q, c, f].forEach(el => el.classList.add('hidden'));
+      [bq, bc, bf].forEach(el => el.className = "px-3 py-1.5 rounded-lg text-slate-400 hover:text-white");
+
+      if (mode === 'questions') {
+        q.classList.remove('hidden');
+        bq.className = "px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-medium";
+      } else if (mode === 'cases') {
+        c.classList.remove('hidden');
+        bc.className = "px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-medium";
+      } else {
+        f.classList.remove('hidden');
+        bf.className = "px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-medium";
+      }
+    }
+
+    function handleSearch(query) {
+      renderSystemsList(query);
+    }
+
+    window.updateLiveSimulator = () => {
+      const g = parseInt(document.getElementById('sliderGlucose').value, 10);
+      document.getElementById('sliderGlucoseVal').innerText = `${g} mg/dL`;
+      const gBox = document.getElementById('simGlucoseFeedback');
+      if (g < 70) {
+        gBox.className = "mt-4 p-3 rounded-lg text-xs leading-relaxed border bg-amber-950/40 border-amber-500/40 text-amber-200";
+        gBox.innerHTML = `<strong>⚠️ Hipoglucemia (${g} mg/dL):</strong> Células Alfa de los islotes pancreáticos liberan <em>Glucagón</em>. El hígado activa la glucogenólisis para verter glucosa a la sangre.`;
+      } else if (g <= 100) {
+        gBox.className = "mt-4 p-3 rounded-lg text-xs leading-relaxed border bg-emerald-950/40 border-emerald-500/40 text-emerald-200";
+        gBox.innerHTML = `<strong>✅ Euglucemia (${g} mg/dL):</strong> Nivel fisiológico basal normal (70-100 mg/dL). Equilibrio dinámico entre síntesis y utilización.`;
+      } else {
+        gBox.className = "mt-4 p-3 rounded-lg text-xs leading-relaxed border bg-rose-950/40 border-rose-500/40 text-rose-200";
+        gBox.innerHTML = `<strong>⚠️ Hiperglucemia (${g} mg/dL):</strong> Células Beta secretan <em>Insulina</em> a la sangre. Músculo y tejido adiposo traslocan transportadores GLUT-4 y el hígado sintetiza glucógeno.`;
+      }
+
+      const bp = parseInt(document.getElementById('sliderBp').value, 10);
+      document.getElementById('sliderBpVal').innerText = `${bp} mmHg`;
+      const bpBox = document.getElementById('simBpFeedback');
+      if (bp < 70) {
+        bpBox.className = "mt-4 p-3 rounded-lg text-xs leading-relaxed border bg-amber-950/40 border-amber-500/40 text-amber-200";
+        bpBox.innerHTML = `<strong>⚠️ Hipotensión (PAM ${bp} mmHg):</strong> Barorreflejo inhibido. Estimulación simpática y activación renal del eje <em>Renina-Angiotensina-Aldosterona</em> para vasoconstricción.`;
+      } else if (bp <= 105) {
+        bpBox.className = "mt-4 p-3 rounded-lg text-xs leading-relaxed border bg-blue-950/40 border-blue-500/40 text-blue-200";
+        bpBox.innerHTML = `<strong>✅ Normotensión (PAM ${bp} mmHg):</strong> Rango óptimo fisiológico (70-105 mmHg). Perfusión orgánica adecuada en corazón, cerebro y riñones.`;
+      } else {
+        bpBox.className = "mt-4 p-3 rounded-lg text-xs leading-relaxed border bg-rose-950/40 border-rose-500/40 text-rose-200";
+        bpBox.innerHTML = `<strong>⚠️ Hipertensión (PAM ${bp} mmHg):</strong> Disparo rápido de barorreceptores en cayado aórtico y senos carotídeos. El <em>Nervio Vago (X)</em> reduce la contractilidad cardíaca y vasodilata.`;
+      }
+
+      const t = parseFloat(document.getElementById('sliderTemp').value);
+      document.getElementById('sliderTempVal').innerText = `${t.toFixed(1)} °C`;
+      const tBox = document.getElementById('simTempFeedback');
+      if (t < 36.5) {
+        tBox.className = "mt-4 p-3 rounded-lg text-xs leading-relaxed border bg-cyan-950/40 border-cyan-500/40 text-cyan-200";
+        tBox.innerHTML = `<strong>❄️ Hipotermia (${t.toFixed(1)} °C):</strong> El hipotálamo anterior activa <em>vasoconstricción cutánea periférica</em> y <em>tiritoneo muscular involuntario</em> (termogénesis).`;
+      } else if (t <= 37.5) {
+        tBox.className = "mt-4 p-3 rounded-lg text-xs leading-relaxed border bg-emerald-950/40 border-emerald-500/40 text-emerald-200";
+        tBox.innerHTML = `<strong>✅ Normotermia (${t.toFixed(1)} °C):</strong> Temperatura corporal central en equilibrio óptimo homeostático (~37.0 °C).`;
+      } else {
+        tBox.className = "mt-4 p-3 rounded-lg text-xs leading-relaxed border bg-rose-950/40 border-rose-500/40 text-rose-200";
+        tBox.innerHTML = `<strong>🔥 Hipertermia / Fiebre (${t.toFixed(1)} °C):</strong> El hipotálamo estimula <em>vasodilatación dérmica</em> y secreción activa de <em>glándulas sudoríparas ecrinas</em> para enfriamiento evaporativo.`;
+      }
+    };
+  </script>
+</body>
+</html>
